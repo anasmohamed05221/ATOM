@@ -47,3 +47,88 @@ Find a public, well-documented flight-price dataset that fits ATOM: predict tick
 ### Challenges
 - Dataset size was larger than the computer's memory, which we solved by sampling whole flights.
 - Licenses weren't visible in web searches, so we confirmed them through Kaggle's own dataset information.
+
+---
+
+## Phase 2 · Exploring the data (EDA) · started 26 Nov 2026 · *in progress*
+
+*Running notes. The full recap gets written when this phase ends.*
+
+### Why this phase exists
+Before cleaning or changing anything, we explore the data to understand it. Every preprocessing decision should be based on something we discovered here.
+
+### Findings so far
+
+**Chart 1 · Price histogram** ([notebook](../notebooks/01_explore.ipynb))
+- Prices are **right-skewed**: most tickets cost about $200–500, with a long thin tail up to $4,762 (average $340, median $304).
+- Meaning: the model will learn typical prices well but make its biggest errors on rare expensive tickets. Some models (e.g. linear regression) can be pulled by extreme values.
+
+**Who buys the expensive tickets? (cabin class check)**
+- First guess: first and business class passengers.
+- A raw count showed most tickets over $1,500 were economy. We first called that "surprising", but **Anas caught the mistake**: economy is about 99.7% of all tickets, so it dominates every price range. That's the **base-rate problem**: compare shares, not raw counts.
+- Comparing shares within each cabin:
+
+  | Cabin | Tickets | Over $1,500 | Share |
+  |---|---|---|---|
+  | Economy only | 2,455,411 | 2,189 | 0.09% |
+  | Has premium economy | 2,698 | 35 | 1.3% |
+  | Has first | 2,871 | 1,387 | 48% |
+  | Has business | 667 | 445 | 67% |
+
+- Conclusion: **cabin class strongly drives expensive prices.** The expensive tickets look real, not errors.
+
+**Chart 2 · Average price vs days before departure**
+- Anas's reading: prices are relatively cheap a month or more before the flight, then rise faster and faster as the flight gets closer; the last week is the most expensive.
+- Numbers: cheapest around 45 days before (~$318), most expensive on the last day (~$388), about 20% more.
+- Sudden jumps around **14 days** and **7 days** before the flight, likely airline advance-purchase fares (cheaper fares only sold 7/14/21 days ahead).
+- Caution: each point averages *different* flights, so the chart doesn't prove that one specific flight gets more expensive. Buy-or-wait must compare the *same* flight over time.
+- Conclusion: **days before departure is a key feature** for both price prediction and buy-or-wait. It isn't a column in the data, so we must create it (feature engineering: flight date minus search date).
+
+**Why do prices rise again 50–60 days before the flight?**
+- Anas noticed the bump and didn't know the cause, so we checked the data instead of guessing.
+- Prices depend strongly on the **flight month**: June $402, July $384, August $330, September $298, October $305 (summer is expensive).
+- Data collection started mid-April, so the earliest 50–60-day checks were for expensive June flights, while cheap October flights are rare at that range. The mix of flights differs along the chart.
+- Fair test, same flight month at 31–45 vs 46–60 days: July $396 vs $402, September $280 vs $281, almost no difference. **The bump is a mix effect, not a real "booking too early" penalty.**
+- There are also fewer rows far ahead (~19,000 at 60 days vs ~52,000 at 1 day), so that end of the chart is noisier.
+- Lessons: **flight month (season) is another key feature**, and averages can mislead when the mix of data changes (same idea as the base-rate catch).
+
+**Chart 3 · Non-stop vs connecting**
+- Chart: connecting flights average $373 vs $251 for non-stop.
+- Anas's explanation: connecting is more expensive for airlines (multiple planes, multiple services). Plausible, but our data can't prove the airline's reasons.
+- Applying the mix lesson: connecting trips are much longer (1,811 miles on average vs 1,087).
+- Fair test at similar distances: the gap shrinks a lot, e.g. 1,500–2,000 miles: $358 vs $342; 2,000–3,000 miles: $456 vs $425.
+- Conclusion: **most of the gap comes from distance**. Connecting still costs a bit more at the same distance, so `isNonStop` still carries some information. **Distance is another key feature.**
+
+**Chart 4 · Correlation heatmap**
+- Anas asked for a chart showing each column's link to the price, to make sure we weren't missing other key columns. Correlation runs from −1 to +1. Limits: numbers only, and it only catches straight-line relationships.
+- Created columns first: `days_left`, `flight_month`, `flight_weekday`, `duration_min` (from text like `PT2H29M`), `has_premium_cabin`.
+- Correlation with `totalFare`, strongest first: baseFare 0.997 · distance 0.49 · duration_min 0.43 · isBasicEconomy −0.34 · isNonStop −0.27 · has_premium_cabin 0.22 · flight_month −0.18 · elapsedDays 0.15 · flight_weekday 0.10 · days_left −0.06 · isRefundable 0.03 · seatsRemaining 0.02.
+- Anas's reading and what we concluded:
+  - **baseFare ≈ 1.00 confirms the leakage**: it's nearly the same number as the price.
+  - **Distance and duration** are both strong, and linked to each other (0.71), so they carry similar information.
+  - **isBasicEconomy (−0.34) is a new key feature we had missed**: basic economy is the cheapest fare type.
+  - Non-stop is negative, but chart 3 showed that's mostly because non-stop trips are shorter.
+  - has_premium_cabin is only 0.22 because premium is rare (0.25%), even though it matters a lot for those tickets.
+  - flight_month is negative because later months (Sep–Nov) are cheaper than summer, but the real pattern is a curve (June peak), so month should be treated as a category, not a number.
+  - **Puzzle: days_left is only −0.06 though chart 2 shows a clear effect.** Correlation misses curves, and the ~$70 effect is small next to route and cabin differences.
+- **Lesson: a low correlation doesn't mean a column is useless; always check with a chart too.**
+
+**Missing values**
+- Only three columns have gaps: `totalTravelDistance` 7.5%, `segmentsEquipmentDescription` (plane model) 1.9%, `segmentsDistance` 1.1%. Every other column is complete.
+- Hidden gaps: `segmentsDistance` also contains the text `None` (e.g. `None||None`) in ~159k rows. `isna()` doesn't count these, so we must check text columns for fake values too.
+- **The gaps aren't random:** Spirit Airlines is 6% of all flights but 84% of the flights with missing distance.
+- Question: what goes wrong if we fill missing distances with the average (1,611 mi)? Anas: Spirit flights would get a wrong, too-long distance. Checked: on average, their real routes are 1,513 mi, so that's right on average. The bigger problem is that every missing row gets the *same* number, whether the trip is 300 or 2,500 miles.
+- Better idea: **fill the distance from the same route** (same start and destination airports, taken from other flights). Tested: every missing row can be filled this way, with 0 left over.
+
+### Implications for preprocessing (to decide in Phase 3)
+- Remove `baseFare` (leakage confirmed: correlation 0.997 with the target).
+- Keep `isBasicEconomy` as a feature.
+- Treat flight month as a category, not a number.
+- Keep `isNonStop` and distance as features. Fill missing `totalTravelDistance` (7.5%, mostly Spirit) from the same route, not the overall average. Fit this on training data only.
+- Create `days_left` = `flightDate` − `searchDate`.
+- Create a season feature from `flightDate`, e.g. flight month.
+- Turn `segmentsCabinCode` (e.g. `coach||first`, one value per flight leg) into a usable feature such as "highest cabin on the ticket".
+- Premium cabins are rare (~0.25% of tickets), so the model has few examples. **Decision needed:** keep all cabins, or focus on economy only.
+- Don't delete expensive tickets just for being expensive; they look real.
+- Possibly transform the price to reduce the skew.
+- When evaluating, report errors per cabin, so a good average can't hide bad first-class predictions.

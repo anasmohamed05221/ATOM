@@ -231,3 +231,5 @@ access_token
 
 # Private team context (not for the public repo)
 ATOM_CONTEXT.md
+# Claude instructions (local only)
+CLAUDE.md
