@@ -120,7 +120,14 @@ Before cleaning or changing anything, we explore the data to understand it. Ever
 - Question: what goes wrong if we fill missing distances with the average (1,611 mi)? Anas: Spirit flights would get a wrong, too-long distance. Checked: on average, their real routes are 1,513 mi, so that's right on average. The bigger problem is that every missing row gets the *same* number, whether the trip is 300 or 2,500 miles.
 - Better idea: **fill the distance from the same route** (same start and destination airports, taken from other flights). Tested: every missing row can be filled this way, with 0 left over.
 
+**Duplicate flight IDs (`legId` collisions)** · spotted 29 Nov 2026 during the new teammate's onboarding
+- The notebook's "one flight's price over time" cell picks the `legId` with the most checks, but that ID shows **two different flights**: DTW→DFW on 16 Jul and DFW→ATL on 18 Jul (both Spirit).
+- Checked the whole sample: only **2 of 179,952** `legId`s are shared by two flights, both Spirit and both on these same two routes. Every other ID is one flight.
+- Meaning: `legId` is *almost* a perfect flight ID, but not quite. It's a rare error in the source data. Splitting by `legId` would keep both flights together, which is harmless, but "price over time" for these IDs mixes two flights.
+- Lesson: don't trust an ID column blindly; check that one ID really means one thing.
+
 ### Implications for preprocessing (to decide in Phase 3)
+- **Fix the `legId` collisions** (2 IDs in the sample). Options: give one of the two flights a new ID (e.g. `legId` + `flightDate`), or drop the 2 IDs. Decide in Phase 3.
 - Remove `baseFare` (leakage confirmed: correlation 0.997 with the target).
 - Keep `isBasicEconomy` as a feature.
 - Treat flight month as a category, not a number.
