@@ -162,5 +162,20 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 - **CV MAE $86.19** (folds $85.80–$86.38, std $0.23) vs baseline $147.02: about **41% fewer dollars off**. The features clearly carry price information.
 - Added a "look inside" cell: fitted once on all training rows (unscaled) to show one ticket's prediction as a receipt of weights. ATL→BOS, 947 mi, non-stop, April, 1 day out: predicted $290.77 vs real $300.10. Weights are shared among related inputs, so single weights aren't causes.
 
+**Decision tree** · 11 Dec 2026
+- Problem hit: a tree on the sparse encoded matrix ran >10 minutes for one fit without finishing. Added `make_preprocessor(dense=True)` (float32 array, same values; new 8th unit test passes): ~10 seconds per fit.
+- Tuned `max_depth` with the same grouped CV (unscaled pipeline):
+
+  | max_depth | Training MAE | Validation MAE |
+  |---|---:|---:|
+  | 5 | $97.33 | $97.45 |
+  | 10 | $81.19 | $82.53 |
+  | 15 | $67.38 | $74.67 |
+  | **20** | $51.09 | **$72.93** |
+  | 25 | $33.51 | $74.71 |
+  | no limit | $3.35 | $82.14 |
+
+- **Best: depth 20, CV MAE $72.93** (std $0.48), beating linear regression ($86.19). Unlimited depth shows **overfitting**: $3 off on its study rows but $82 on unseen flights (it memorizes). Too shallow underfits (depth 5: $97 on both).
+
 ### Next
-- Decision tree (unscaled pipeline), same grouped CV.
+- MLP (scaled pipeline), then random forest, then the with/without-seats check.

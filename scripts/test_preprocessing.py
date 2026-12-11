@@ -120,6 +120,17 @@ class EncodingTests(unittest.TestCase):
             unscaled.transform(probe).toarray()[:, indicator_positions],
         )
 
+    def test_dense_option_matches_sparse_values(self):
+        train = self.training_rows()
+        dense = make_preprocessor(dense=True).fit(train)
+        sparse_version = make_preprocessor().fit(train)
+        result = dense.transform(train)
+        self.assertIsInstance(result, np.ndarray)
+        self.assertEqual(result.dtype, np.float32)
+        np.testing.assert_array_equal(result, sparse_version.transform(train).toarray())
+        self.assertEqual(list(dense.get_feature_names_out()),
+                         list(sparse_version.get_feature_names_out()))
+
 
 if __name__ == '__main__':
     unittest.main()

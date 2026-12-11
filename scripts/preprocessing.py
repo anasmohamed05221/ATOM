@@ -5,7 +5,8 @@ import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from scipy import sparse
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
 
@@ -55,12 +56,19 @@ NUMERIC_INPUTS = [
 BOOLEAN_INPUTS = ['isNonStop', 'isBasicEconomy', 'isRefundable']
 
 
-def make_preprocessor(scale_numeric=False):
+def to_dense_float32(X):
+    """Convert the encoded matrix to a regular float32 array (fast for trees)."""
+    return (X.toarray() if sparse.issparse(X) else np.asarray(X)).astype(np.float32)
+
+
+def make_preprocessor(scale_numeric=False, dense=False):
     """Return a fresh, unfitted distance-filling and one-hot encoding pipeline.
 
     Call inside each model pipeline, passing raw X to grouped cross-validation.
     Enable numeric standardization for linear regression/MLP; leave it off for
     trees. Category indicators and boolean inputs are never standardized here.
+    `dense=True` outputs a regular float32 array: tree training on our sparse
+    matrix took over 10 minutes per fit versus about 10 seconds dense.
     """
     columns = ColumnTransformer(
         transformers=[
@@ -71,7 +79,9 @@ def make_preprocessor(scale_numeric=False):
         remainder='drop',
         sparse_threshold=1.0,
     )
-    return Pipeline([
-        ('route_distance', RouteDistanceImputer()),
-        ('columns', columns),
-    ])
+    steps = [('route_distance', RouteDistanceImputer()), ('columns', columns)]
+    if dense:
+        steps.append(('dense', FunctionTransformer(
+            to_dense_float32, feature_names_out='one-to-one',
+        )))
+    return Pipeline(steps)
