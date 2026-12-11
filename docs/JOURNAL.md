@@ -560,68 +560,21 @@ Entries below preserve the state at each step, including earlier pending reviews
 
 ### Running notes
 
-**Introduction · What training means** · 6 Dec 2026
-- Anas supplied the previous-session handoff and said he knows nothing about learning/training, except that it involves choosing an algorithm (examples he mentioned: random forest and k-means). Start with a short conceptual lesson and a reasoning question before implementing the baseline.
-- Read AGENTS.md, the private context, the decision log, the complete journal and all preprocessing notebook cell sources. Phase 3 remains closed; its existing checks are historical verification, not newly rerun results.
-- Teaching: a training algorithm uses flight inputs and known prices to produce a fitted model; prediction applies that fitted model to inputs whose price is unknown. Random forest has a regression version; k-means groups similar inputs and does not directly learn known ticket prices. No model choice inferred from Anas naming examples.
-- Use explicitly hypothetical training prices ($100, $200, $300) to illustrate the planned mean baseline: fitting stores $200 and prediction returns $200 for any ticket. These are teaching values, not ATOM measurements. Next question: what is the limitation of giving every flight the same predicted price? Anas's answer is pending.
-- No code/notebook/data changes, model fit, CV scores, new project decisions or test-data inspection. Existing plan remains training-average baseline and MAE using training-only grouped CV, followed by course models with preprocessing refitted inside each fold. No performance claim or approved reason invented.
-- Read-command recovery: plain `python` was unavailable; `uv run python` initially could not access its default cache under the sandbox. Setting `UV_CACHE_DIR=/tmp/atom-uv-cache` allowed the notebook-source read to succeed. No dependency or permission changes were needed.
+**Setup and evaluation method** · 11 Dec 2026
+- Added `scripts/data.py` (`load_split`) so modeling notebooks rebuild the exact Phase 3 split (asserted: 1,967,694 training rows / 141,928 IDs; test 487,717 / 35,483, kept unused).
+- Model comparison uses **grouped 5-fold cross-validation** (`GroupKFold`) on training only: learn from 4 groups of flights, score on the 5th, repeat 5 times. Each fold: ~1.57M fitting rows, ~394k validation rows, **0 shared flight IDs**. The test set is used once, at the end, so choosing a model never tunes to the exam.
+- Metric: **MAE**, the average number of dollars a prediction is off.
 
-**Session resumed · Baseline question re-asked** · 11 Dec 2026
-- Anas supplied a handoff and asked to resume from the pending baseline question, check his understanding before coding, then teach MAE and grouped cross-validation gradually.
-- Read AGENTS.md, the private context, the decision log, the complete journal and the preprocessing notebook's cell sources. Phase 3 results remain historical verification; nothing was rerun.
-- Re-asked the pending question with one concrete flight contrast (a short off-season trip vs a long summer trip, hypothetical teaching prices). Anas's answer is pending.
-- No code/notebook/data changes, model fit, CV scores, new decisions or test-data inspection.
+**Baseline: always predict the average** · 11 Dec 2026
+- `DummyRegressor(strategy='mean')` learns each fold's average price (~$338) and predicts it for every ticket, ignoring all inputs.
+- **CV MAE $147.02** (folds $146.74–$147.31, std $0.27). This is the bar every real model must beat; the tight fold range shows the score is stable.
 
-**Restart from scratch · Lesson 1: what training means** · 11 Dec 2026
-- Anas said he felt lost after a long break and asked to recap the training phase from scratch, sharing the previous Codex exchange. Paused the baseline question; restarting Phase 4 teaching from the beginning.
-- Lesson 1: a quick "where we are" (phases 1–3 done, data ready, no model yet), then inputs X vs known answer y, training (learn a pattern from examples with known prices) vs prediction (apply it to a ticket whose price is unknown), and algorithm (the method) vs model (the result). Teaching analogy: a new travel-agency employee learning prices from past tickets.
-- Check question: which column is y, and name two X columns. Answer pending. No code, data or decision changes.
-- Anas answered: y is `totalFare`; X includes distance and `days_left`. Correct (both are among the 12 inputs).
+**Model shortlist · Decision #15** · 11 Dec 2026
+- Compare linear regression, decision tree and MLP (taught in the course) plus **random forest**, which Anas added because it is usually a strong contender for table data. Its benefit is unmeasured until CV runs.
 
-**Lesson 2 · The hidden exam (test set)** · 11 Dec 2026
-- Linked Phase 3's split to modeling: training rows (1,967,694) are the study material; test rows (487,717) are a final exam kept hidden until the end. Agent analogy: grading on tickets they already studied rewards memorizing, not learning.
-- Check question: why must exam tickets be ones the agent never studied, and why did we split by whole flight rather than by row? Answer pending. No code, data or decision changes.
-- Anas answered: (1) otherwise it would just memorize/cheat prices; (2) test leaks into training. Both correct. Sharpened (2): the model would see near-identical checks of the same flight (e.g. $315 on one search day, asked about the next day), so the exam score would look better than its real skill on new flights.
+**Working-style changes** · 11 Dec 2026
+- Anas switched to build-first, explain-as-we-go (deadline near), one short part per message, and a commit message after each step.
+- The journal records milestones only (results, decisions, catches, problems), not every question and answer. Earlier Phase 4 Q&A entries were condensed into the notes above.
 
-**Lesson 3 · The baseline (predict the average)** · 11 Dec 2026
-- Baseline = the simplest possible "model": learn one number (the training average price) and predict it for every ticket, ignoring all inputs. Purpose: a floor that any real model must beat; if a model can't, it learned nothing useful. Course plan requires comparing against this baseline.
-- Hypothetical teaching numbers only: average $200; tickets A (short October non-stop, real $120) and B (long June connecting, booked 1 day ahead, real $600) both get $200.
-- Check question (the originally pending one): what flight information does the baseline ignore, and why does that hurt its predictions? Answer pending. No code, data or decision changes.
-- Anas answered: the baseline ignores all features and just guesses the average. Correct; for the hypothetical A/B tickets that means $80 and $400 errors.
-
-**Strategy change · Build first, teach each part as we reach it** · 11 Dec 2026
-- Anas asked to change approach because of the near deadline: implement directly and explain each part as it comes up, instead of finishing lessons before coding. He also asked for a commit message after each step, after finding the uncommitted diff annoying.
-- Diff review: the notebook 01/02 changes were Jupyter metadata only (kernel version, key order); Anas discarded them with `git restore`. He committed the journal as `8072da8` ("Start Phase 4 notes: training, test set and baseline lessons").
-
-**Step 1 · Modeling notebook, split loader and grouped CV folds** · 11 Dec 2026
-- Added `scripts/data.py` (`make_inputs`, `load_split`), copying notebook 02's all-coach filter, `GroupShuffleSplit(test_size=0.20, random_state=42)` by `legId` and 12-input builder, so modeling notebooks reuse one definition. Notebook 02 was left unchanged. No learned preprocessing in this file.
-- Added `notebooks/03_modeling.ipynb`. It asserts the reloaded split matches Phase 3 exactly: **1,967,694 training rows / 141,928 IDs; 487,717 test rows / 35,483 IDs**. The test set is loaded but unused.
-- Grouped CV: `GroupKFold(n_splits=5)` on training only (routine default; deterministic, balances fold sizes). Each fold has **1,574,155–1,574,156 fitting rows and 393,538–393,539 validation rows (28,385–28,386 flight IDs)**; **0 shared IDs** between fitting and validation in every fold.
-
-**Step 2 · Baseline: predict the fitting-rows average, scored by MAE** · 11 Dec 2026
-- `DummyRegressor(strategy='mean')` with `cross_validate(..., groups=groups_train, scoring='neg_mean_absolute_error')`. Each fold learns its own average from its 4 fitting folds only; sklearn reports negative MAE (higher is better), flipped back to dollars.
-
-  | Fold | Learned average | Validation MAE |
-  |---:|---:|---:|
-  | 1 | $337.58 | $147.00 |
-  | 2 | $338.31 | $147.29 |
-  | 3 | $337.77 | $146.74 |
-  | 4 | $337.72 | $146.76 |
-  | 5 | $337.31 | $147.31 |
-
-- **Baseline CV MAE: $147.02 (std $0.27 across folds).** Interpretation: always guessing ~$338 misses a ticket's real price by about $147 on average. This is the bar every feature-using model must beat. Folds agree closely, so the estimate is stable.
-- Executed with `uv run jupyter nbconvert --execute` (output in the scratchpad): no errors. Anas should Run All and read the fold table. No test prices used; no feature-using model fitted yet.
-- Anas said the step-2 explanation (split + CV + baseline/MAE in one message) was too long. Going forward: one part per message, a few lines each, even when building first.
-- Anas asked what notebook 03 is and what its Step 1 is. Explained briefly: 03 is where models are trained and compared on training data; Step 1 cuts training flights into 5 groups for practice quizzes (grouped 5-fold CV).
-- Anas said CV was "kinda clear". Added a tiny 5-flight picture (one flight per group, hypothetical) and asked how many quizzes each flight gets. Answer pending.
-- Anas: flight C is quizzed once (correct). Asked (1) why we quiz during training when testing is for evaluation, and (2) whether 5-fold CV is the ML algorithm we chose.
-  - (1) We will compare several models/options (e.g. with/without seats). Choosing the winner by test score would tune to the exam, so its final score would no longer be honest. CV quizzes on training data pick the winner; the test set is used once at the end to report the final score.
-  - (2) No. CV is a scoring method that wraps around any algorithm. The algorithms are the baseline (average), then linear regression, decision tree and MLP. No algorithm choice made yet.
-- Anas asked whether those four are the algorithms we will use. Explained: that is the existing plan (prefer course-taught models: linear regression, decision tree, MLP; the average baseline is only a reference bar). It is not yet a recorded decision, so asked Anas to confirm it with his own one-sentence reason for the decision log. Answer pending.
-- Anas asked "no random forest?". Explained: random forest = many decision trees, each trained on a random slice of rows/features, with their prices averaged; often more accurate than one tree, but not among the course-taught models (per recorded course materials: regression, decision trees, MLP) and slower on ~1.6M fitting rows per fold. Offered two options: 3 course models only, or add random forest as a 4th (an extension of the tree). Anas's choice pending.
-- Anas asked not to get explanations of the models yet, just a direct answer. Answered: random forest isn't in the plan only because the course didn't teach it; it can be added later if he wants. Choice still open.
-- Anas asked whether random forest is a good contender apart from the course. Answered: yes, it is usually one of the strongest choices for table data like ours and would likely beat a single tree and linear regression, but that is unproven until CV measures it; the cost is slower training on our size. Choice still open.
-- **Decision #15 (11 Dec 2026):** Anas: "ok add random forest as a 4th model". Models to compare in grouped CV against the average baseline: linear regression, decision tree, MLP (course-taught) and random forest. The decision-log reason is a polished draft of his reasoning (that random forest is a good contender apart from the course); asked him to confirm or reword it. Random forest's benefit is unmeasured until CV runs.
-- Where we are: baseline done (CV MAE $147.02); the baseline step's files are not committed yet. Next: linear regression in a full preprocessing + model pipeline.
+### Next
+- Linear regression inside the full preprocessing + model pipeline (refitted per fold), scored with the same grouped CV.
