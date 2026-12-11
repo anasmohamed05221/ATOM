@@ -589,3 +589,39 @@ Entries below preserve the state at each step, including earlier pending reviews
 - Baseline = the simplest possible "model": learn one number (the training average price) and predict it for every ticket, ignoring all inputs. Purpose: a floor that any real model must beat; if a model can't, it learned nothing useful. Course plan requires comparing against this baseline.
 - Hypothetical teaching numbers only: average $200; tickets A (short October non-stop, real $120) and B (long June connecting, booked 1 day ahead, real $600) both get $200.
 - Check question (the originally pending one): what flight information does the baseline ignore, and why does that hurt its predictions? Answer pending. No code, data or decision changes.
+- Anas answered: the baseline ignores all features and just guesses the average. Correct; for the hypothetical A/B tickets that means $80 and $400 errors.
+
+**Strategy change · Build first, teach each part as we reach it** · 11 Dec 2026
+- Anas asked to change approach because of the near deadline: implement directly and explain each part as it comes up, instead of finishing lessons before coding. He also asked for a commit message after each step, after finding the uncommitted diff annoying.
+- Diff review: the notebook 01/02 changes were Jupyter metadata only (kernel version, key order); Anas discarded them with `git restore`. He committed the journal as `8072da8` ("Start Phase 4 notes: training, test set and baseline lessons").
+
+**Step 1 · Modeling notebook, split loader and grouped CV folds** · 11 Dec 2026
+- Added `scripts/data.py` (`make_inputs`, `load_split`), copying notebook 02's all-coach filter, `GroupShuffleSplit(test_size=0.20, random_state=42)` by `legId` and 12-input builder, so modeling notebooks reuse one definition. Notebook 02 was left unchanged. No learned preprocessing in this file.
+- Added `notebooks/03_modeling.ipynb`. It asserts the reloaded split matches Phase 3 exactly: **1,967,694 training rows / 141,928 IDs; 487,717 test rows / 35,483 IDs**. The test set is loaded but unused.
+- Grouped CV: `GroupKFold(n_splits=5)` on training only (routine default; deterministic, balances fold sizes). Each fold has **1,574,155–1,574,156 fitting rows and 393,538–393,539 validation rows (28,385–28,386 flight IDs)**; **0 shared IDs** between fitting and validation in every fold.
+
+**Step 2 · Baseline: predict the fitting-rows average, scored by MAE** · 11 Dec 2026
+- `DummyRegressor(strategy='mean')` with `cross_validate(..., groups=groups_train, scoring='neg_mean_absolute_error')`. Each fold learns its own average from its 4 fitting folds only; sklearn reports negative MAE (higher is better), flipped back to dollars.
+
+  | Fold | Learned average | Validation MAE |
+  |---:|---:|---:|
+  | 1 | $337.58 | $147.00 |
+  | 2 | $338.31 | $147.29 |
+  | 3 | $337.77 | $146.74 |
+  | 4 | $337.72 | $146.76 |
+  | 5 | $337.31 | $147.31 |
+
+- **Baseline CV MAE: $147.02 (std $0.27 across folds).** Interpretation: always guessing ~$338 misses a ticket's real price by about $147 on average. This is the bar every feature-using model must beat. Folds agree closely, so the estimate is stable.
+- Executed with `uv run jupyter nbconvert --execute` (output in the scratchpad): no errors. Anas should Run All and read the fold table. No test prices used; no feature-using model fitted yet.
+- Anas said the step-2 explanation (split + CV + baseline/MAE in one message) was too long. Going forward: one part per message, a few lines each, even when building first.
+- Anas asked what notebook 03 is and what its Step 1 is. Explained briefly: 03 is where models are trained and compared on training data; Step 1 cuts training flights into 5 groups for practice quizzes (grouped 5-fold CV).
+- Anas said CV was "kinda clear". Added a tiny 5-flight picture (one flight per group, hypothetical) and asked how many quizzes each flight gets. Answer pending.
+- Anas: flight C is quizzed once (correct). Asked (1) why we quiz during training when testing is for evaluation, and (2) whether 5-fold CV is the ML algorithm we chose.
+  - (1) We will compare several models/options (e.g. with/without seats). Choosing the winner by test score would tune to the exam, so its final score would no longer be honest. CV quizzes on training data pick the winner; the test set is used once at the end to report the final score.
+  - (2) No. CV is a scoring method that wraps around any algorithm. The algorithms are the baseline (average), then linear regression, decision tree and MLP. No algorithm choice made yet.
+- Anas asked whether those four are the algorithms we will use. Explained: that is the existing plan (prefer course-taught models: linear regression, decision tree, MLP; the average baseline is only a reference bar). It is not yet a recorded decision, so asked Anas to confirm it with his own one-sentence reason for the decision log. Answer pending.
+- Anas asked "no random forest?". Explained: random forest = many decision trees, each trained on a random slice of rows/features, with their prices averaged; often more accurate than one tree, but not among the course-taught models (per recorded course materials: regression, decision trees, MLP) and slower on ~1.6M fitting rows per fold. Offered two options: 3 course models only, or add random forest as a 4th (an extension of the tree). Anas's choice pending.
+- Anas asked not to get explanations of the models yet, just a direct answer. Answered: random forest isn't in the plan only because the course didn't teach it; it can be added later if he wants. Choice still open.
+- Anas asked whether random forest is a good contender apart from the course. Answered: yes, it is usually one of the strongest choices for table data like ours and would likely beat a single tree and linear regression, but that is unproven until CV measures it; the cost is slower training on our size. Choice still open.
+- **Decision #15 (11 Dec 2026):** Anas: "ok add random forest as a 4th model". Models to compare in grouped CV against the average baseline: linear regression, decision tree, MLP (course-taught) and random forest. The decision-log reason is a polished draft of his reasoning (that random forest is a good contender apart from the course); asked him to confirm or reword it. Random forest's benefit is unmeasured until CV runs.
+- Where we are: baseline done (CV MAE $147.02); the baseline step's files are not committed yet. Next: linear regression in a full preprocessing + model pipeline.
