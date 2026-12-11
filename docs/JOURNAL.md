@@ -553,3 +553,39 @@ Entries below preserve the state at each step, including earlier pending reviews
 4. We filled missing distance from training-route medians, encoded categories without inventing an order, and optionally standardized numeric inputs using training statistics only. Prices were never scaled.
 5. We checked counts, missingness, duplicates, invalid values, split overlap and matrix outputs. Passing these checks makes the implementation consistent; it does not establish model accuracy.
 6. During modeling, every CV fold must refit the complete preprocessing pipeline on its own training rows. The reserved test set is for final evaluation, and uncertain features such as seats must earn their place through training-only validation.
+
+---
+
+## Phase 4 · Modeling · 6 Dec 2026 · in progress
+
+### Running notes
+
+**Introduction · What training means** · 6 Dec 2026
+- Anas supplied the previous-session handoff and said he knows nothing about learning/training, except that it involves choosing an algorithm (examples he mentioned: random forest and k-means). Start with a short conceptual lesson and a reasoning question before implementing the baseline.
+- Read AGENTS.md, the private context, the decision log, the complete journal and all preprocessing notebook cell sources. Phase 3 remains closed; its existing checks are historical verification, not newly rerun results.
+- Teaching: a training algorithm uses flight inputs and known prices to produce a fitted model; prediction applies that fitted model to inputs whose price is unknown. Random forest has a regression version; k-means groups similar inputs and does not directly learn known ticket prices. No model choice inferred from Anas naming examples.
+- Use explicitly hypothetical training prices ($100, $200, $300) to illustrate the planned mean baseline: fitting stores $200 and prediction returns $200 for any ticket. These are teaching values, not ATOM measurements. Next question: what is the limitation of giving every flight the same predicted price? Anas's answer is pending.
+- No code/notebook/data changes, model fit, CV scores, new project decisions or test-data inspection. Existing plan remains training-average baseline and MAE using training-only grouped CV, followed by course models with preprocessing refitted inside each fold. No performance claim or approved reason invented.
+- Read-command recovery: plain `python` was unavailable; `uv run python` initially could not access its default cache under the sandbox. Setting `UV_CACHE_DIR=/tmp/atom-uv-cache` allowed the notebook-source read to succeed. No dependency or permission changes were needed.
+
+**Session resumed · Baseline question re-asked** · 11 Dec 2026
+- Anas supplied a handoff and asked to resume from the pending baseline question, check his understanding before coding, then teach MAE and grouped cross-validation gradually.
+- Read AGENTS.md, the private context, the decision log, the complete journal and the preprocessing notebook's cell sources. Phase 3 results remain historical verification; nothing was rerun.
+- Re-asked the pending question with one concrete flight contrast (a short off-season trip vs a long summer trip, hypothetical teaching prices). Anas's answer is pending.
+- No code/notebook/data changes, model fit, CV scores, new decisions or test-data inspection.
+
+**Restart from scratch · Lesson 1: what training means** · 11 Dec 2026
+- Anas said he felt lost after a long break and asked to recap the training phase from scratch, sharing the previous Codex exchange. Paused the baseline question; restarting Phase 4 teaching from the beginning.
+- Lesson 1: a quick "where we are" (phases 1–3 done, data ready, no model yet), then inputs X vs known answer y, training (learn a pattern from examples with known prices) vs prediction (apply it to a ticket whose price is unknown), and algorithm (the method) vs model (the result). Teaching analogy: a new travel-agency employee learning prices from past tickets.
+- Check question: which column is y, and name two X columns. Answer pending. No code, data or decision changes.
+- Anas answered: y is `totalFare`; X includes distance and `days_left`. Correct (both are among the 12 inputs).
+
+**Lesson 2 · The hidden exam (test set)** · 11 Dec 2026
+- Linked Phase 3's split to modeling: training rows (1,967,694) are the study material; test rows (487,717) are a final exam kept hidden until the end. Agent analogy: grading on tickets they already studied rewards memorizing, not learning.
+- Check question: why must exam tickets be ones the agent never studied, and why did we split by whole flight rather than by row? Answer pending. No code, data or decision changes.
+- Anas answered: (1) otherwise it would just memorize/cheat prices; (2) test leaks into training. Both correct. Sharpened (2): the model would see near-identical checks of the same flight (e.g. $315 on one search day, asked about the next day), so the exam score would look better than its real skill on new flights.
+
+**Lesson 3 · The baseline (predict the average)** · 11 Dec 2026
+- Baseline = the simplest possible "model": learn one number (the training average price) and predict it for every ticket, ignoring all inputs. Purpose: a floor that any real model must beat; if a model can't, it learned nothing useful. Course plan requires comparing against this baseline.
+- Hypothetical teaching numbers only: average $200; tickets A (short October non-stop, real $120) and B (long June connecting, booked 1 day ahead, real $600) both get $200.
+- Check question (the originally pending one): what flight information does the baseline ignore, and why does that hurt its predictions? Answer pending. No code, data or decision changes.
