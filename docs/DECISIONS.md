@@ -23,7 +23,7 @@ Every implementation action, including routine defaults, is recorded in the [jou
 | 15 | Compare four models against the predict-the-average baseline: linear regression, decision tree and MLP (taught in the course) plus random forest | Random forest is usually a strong contender for table data like ours, so we test it alongside the course models. |
 
 ## Phase 3 closure
-Closed on 6 Dec 2026 after Anas confirmed the final notebook review and requested closure. Decisions #5–14 and the existing leakage/splitting rules are implemented in the current 12-input first version. The [Phase 3 recap and closure record](JOURNAL.md#closure-confirmation--6-dec-2026) preserve routine implementation settings, evidence, corrections and limitations. No new method, feature removal, or proof of feature usefulness is implied by closing the phase.
+Closed on 6 Dec 2026 after Anas confirmed the final notebook review and requested closure. Decisions #5–14 and the existing leakage/splitting rules are implemented in the current 12-input first version. The [Phase 3 recap](JOURNAL.md#phase-3--preprocessing--56-dec-2026--completed) preserve routine implementation settings, evidence, corrections and limitations. No new method, feature removal, or proof of feature usefulness is implied by closing the phase.
 
 ## Notes for later steps
 - **Split by flight, not by row** (issue #2): all rows of one flight go to training or to testing, never both. Otherwise the model sees the same flight's price on nearby days, which is leakage.
