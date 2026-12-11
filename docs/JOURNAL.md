@@ -160,6 +160,7 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 **Linear regression** · 11 Dec 2026
 - Pipeline = `make_preprocessor(scale_numeric=True)` + `LinearRegression`, refitted inside every fold (route medians, categories and scaling learn from fitting rows only).
 - **CV MAE $86.19** (folds $85.80–$86.38, std $0.23) vs baseline $147.02: about **41% fewer dollars off**. The features clearly carry price information.
+- Added a "look inside" cell: fitted once on all training rows (unscaled) to show one ticket's prediction as a receipt of weights. ATL→BOS, 947 mi, non-stop, April, 1 day out: predicted $290.77 vs real $300.10. Weights are shared among related inputs, so single weights aren't causes.
 
 ### Next
 - Decision tree (unscaled pipeline), same grouped CV.
