@@ -199,5 +199,11 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 
 - **Best overall: random forest (depth 30), CV MAE $63.64**, ahead of MLP (128, 64) $66.95, tree $72.93, linear $86.19, baseline $147.02. Its training error is much lower than validation (memorizes more), yet it still generalizes best: averaging many varied trees cancels out single-tree mistakes. Numbers come from a standalone script running the identical pipeline; full-notebook rerun pending.
 
+**Seats check: does `seatsRemaining` help?** · 12 Dec 2026
+- Added `make_preprocessor(exclude=...)` (9th unit test passes). Random forest depth 30 without seats, same folds and seed.
+- Anas's prior rule: drop seats if the error is about the same (simpler model, unclear meaning). His hypothesis: Spirit's 0 may be a placeholder for "not recorded" (plausible, unverified).
+- Result: **with seats $63.64, without $64.85**. Dropping seats is worse by **$1.05–$1.32 in every one of the 5 folds** (fold spread only ~$0.35), so the small gain is consistent, not noise.
+- Anas asked whether to keep seats but drop Spirit's zeros. Dropping Spirit rows would leave Spirit tickets unpredictable; treating their 0 as "unknown" likely changes nothing, because only Spirit/Sun Country have 0 in training and the airline input already identifies them. **Decision #16:** keep seats as recorded (reason is the explanation Anas approved).
+
 ### Next
-- Full-notebook verification run; then the with/without-seats check on the best model.
+- Pick the final model; full-notebook verification run at the end of Phase 4.

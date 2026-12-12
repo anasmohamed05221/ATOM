@@ -61,7 +61,7 @@ def to_dense_float32(X):
     return (X.toarray() if sparse.issparse(X) else np.asarray(X)).astype(np.float32)
 
 
-def make_preprocessor(scale_numeric=False, dense=False):
+def make_preprocessor(scale_numeric=False, dense=False, exclude=()):
     """Return a fresh, unfitted distance-filling and one-hot encoding pipeline.
 
     Call inside each model pipeline, passing raw X to grouped cross-validation.
@@ -69,12 +69,14 @@ def make_preprocessor(scale_numeric=False, dense=False):
     trees. Category indicators and boolean inputs are never standardized here.
     `dense=True` outputs a regular float32 array: tree training on our sparse
     matrix took over 10 minutes per fit versus about 10 seconds dense.
+    `exclude` drops named inputs (e.g. `('seatsRemaining',)`) to test whether they help.
     """
+    keep = lambda names: [name for name in names if name not in exclude]
     columns = ColumnTransformer(
         transformers=[
-            ('categories', OneHotEncoder(handle_unknown='ignore'), CATEGORICAL_INPUTS),
-            ('numeric', StandardScaler() if scale_numeric else 'passthrough', NUMERIC_INPUTS),
-            ('boolean', 'passthrough', BOOLEAN_INPUTS),
+            ('categories', OneHotEncoder(handle_unknown='ignore'), keep(CATEGORICAL_INPUTS)),
+            ('numeric', StandardScaler() if scale_numeric else 'passthrough', keep(NUMERIC_INPUTS)),
+            ('boolean', 'passthrough', keep(BOOLEAN_INPUTS)),
         ],
         remainder='drop',
         sparse_threshold=1.0,
