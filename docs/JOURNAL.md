@@ -177,5 +177,16 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 
 - **Best: depth 20, CV MAE $72.93** (std $0.48), beating linear regression ($86.19). Unlimited depth shows **overfitting**: $3 off on its study rows but $82 on unseen flights (it memorizes). Too shallow underfits (depth 5: $97 on both).
 
+**MLP (neural network)** · 11–12 Dec 2026
+- Pipeline = scaled preprocessing + `MLPRegressor` (ReLU, Adam, 30 epochs fixed, seed 42), same grouped CV. Anas related it to the course's backpropagation lecture (forward pass → error → backpropagate → update weights, per epoch).
+- Problem hit: a 3-size run including a (256, 128) network ran >45 min with ~9 GB of swap and was stopped. Dropped that size; reran the two smaller ones with per-fold progress (~45 s and ~100 s per fold). Full notebook rerun confirmed the same numbers, no errors.
+
+  | Hidden layers | Training MAE | Validation MAE | Std |
+  |---|---:|---:|---:|
+  | (64,) | $68.47 | $70.34 | $0.66 |
+  | **(128, 64)** | $59.35 | **$66.95** | $0.84 |
+
+- **Best so far: MLP (128, 64), CV MAE $66.95**, ahead of the tree ($72.93). Training/validation gap ~$8: mild overfitting, much smaller than the unlimited tree's.
+
 ### Next
-- MLP (scaled pipeline), then random forest, then the with/without-seats check.
+- Random forest, then the with/without-seats check.
