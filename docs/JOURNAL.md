@@ -137,7 +137,7 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 
 ---
 
-## Phase 4 · Modeling · 6–12 Dec 2026 · completed (final notebook run pending)
+## Phase 4 · Modeling · 6–12 Dec 2026 · completed
 
 ### Goal
 Find the most accurate way to predict economy `totalFare`, choosing it fairly using training data only.
@@ -197,4 +197,4 @@ Example (made-up numbers): three trees price a ticket at $310, $290 and $330 →
 ### Handoff to Phase 5 · Evaluation
 - Refit the final pipeline (decision #17) once on all 1,967,694 training rows; predict the 487,717 test rows **once**; report test MAE (plus RMSE/R² if useful) next to the CV estimate.
 - Charts: predicted vs real price, errors by price range/airline/route, so a good average can't hide weak groups.
-- Final full-notebook run of `notebooks/03_modeling.ipynb` to confirm every number above.
+- Final full-notebook run (12 Dec) reproduced every number above with no errors; its outputs are saved in `notebooks/03_modeling.ipynb`.
