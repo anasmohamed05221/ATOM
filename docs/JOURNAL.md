@@ -137,73 +137,64 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 
 ---
 
-## Phase 4 · Modeling · 6 Dec 2026 · in progress
+## Phase 4 · Modeling · 6–12 Dec 2026 · completed (final notebook run pending)
 
-### Running notes
+### Goal
+Find the most accurate way to predict economy `totalFare`, choosing it fairly using training data only.
 
-**Setup and evaluation method** · 11 Dec 2026
-- Added `scripts/data.py` (`load_split`) so modeling notebooks rebuild the exact Phase 3 split (asserted: 1,967,694 training rows / 141,928 IDs; test 487,717 / 35,483, kept unused).
-- Model comparison uses **grouped 5-fold cross-validation** (`GroupKFold`) on training only: learn from 4 groups of flights, score on the 5th, repeat 5 times. Each fold: ~1.57M fitting rows, ~394k validation rows, **0 shared flight IDs**. The test set is used once, at the end, so choosing a model never tunes to the exam.
-- Metric: **MAE**, the average number of dollars a prediction is off.
+### What we did
+1. **Fair scoring method.** Grouped 5-fold cross-validation (`GroupKFold`) on the training set: split training flights into 5 groups, learn from 4, score on the 5th, repeat so every group is scored once. All checks of one flight stay in one group (0 shared IDs per fold), like the train/test split. The test set stays hidden: choosing a model by test score would tune to the exam.
+2. **Metric: MAE**, the average number of dollars a prediction is off. Lower is better.
+3. **Pipelines.** Every model is `Phase 3 preprocessing + algorithm` in one pipeline, so route medians, category lists and scaling are re-learned from the 4 study groups in each round and the scored group never leaks in. `scripts/data.py` rebuilds the exact Phase 3 split; `make_preprocessor` gained `dense=True` (trees) and `exclude=` (feature tests).
+4. **Models, simplest first**, each tuned on one key setting (hyperparameter) with the same CV:
+   - **Baseline:** always predict the training average (the bar to beat).
+   - **Linear regression:** price = starting amount + Σ(weight × input); weights found by least squares.
+   - **Decision tree:** yes/no questions ending in a leaf price; tuned `max_depth`.
+   - **MLP (neural network):** layers of neurons trained by backpropagation over epochs; tuned layer sizes.
+   - **Random forest** (decision #15): many trees averaged; tuned `max_depth`.
+5. **Seats check** (decision #6 follow-up): best model with vs without `seatsRemaining`.
 
-**Baseline: always predict the average** · 11 Dec 2026
-- `DummyRegressor(strategy='mean')` learns each fold's average price (~$338) and predicts it for every ticket, ignoring all inputs.
-- **CV MAE $147.02** (folds $146.74–$147.31, std $0.27). This is the bar every real model must beat; the tight fold range shows the score is stable.
+### Results (grouped 5-fold CV on training data)
+| Model | Best setting | Training MAE | **Validation MAE** | Std |
+|---|---|---:|---:|---:|
+| Baseline (average) | – | – | $147.02 | $0.27 |
+| Linear regression | scaled inputs | – | $86.19 | $0.23 |
+| Decision tree | depth 20 | $51.09 | $72.93 | $0.48 |
+| MLP | layers (128, 64), 30 epochs | $59.35 | $66.95 | $0.84 |
+| **Random forest** | **50 trees, depth 30, 30% columns** | $26.17 | **$63.64** | $0.38 |
 
-**Model shortlist · Decision #15** · 11 Dec 2026
-- Compare linear regression, decision tree and MLP (taught in the course) plus **random forest**, which Anas added because it is usually a strong contender for table data. Its benefit is unmeasured until CV runs.
+Tuning detail: tree depth 5/10/15/20/25/none → $97.45/$82.53/$74.67/**$72.93**/$74.71/$82.14. MLP (64,) $70.34. Forest depth 20/**30**/40 → $66.56/**$63.64**/$64.46.
+Seats: forest without seats $64.85, worse in all 5 folds by $1.05–$1.32 → kept (decision #16).
 
-**Working-style changes** · 11 Dec 2026
-- Anas switched to build-first, explain-as-we-go (deadline near), one short part per message, and a commit message after each step.
-- The journal records milestones only (results, decisions, catches, problems), not every question and answer. Earlier Phase 4 Q&A entries were condensed into the notes above.
+### How random forest works (our chosen algorithm)
+1. **Many trees.** Build 50 decision trees instead of one.
+2. **Each tree sees a different random sample of training rows** (drawn with replacement, called *bootstrap*), so each tree learns slightly different patterns.
+3. **Each question considers a random 30% of the columns** (`max_features=0.3`). One tree might split on distance where another must use month or airline instead, so the trees don't all copy each other.
+4. **Each tree grows up to depth 30** and gives a price for a ticket. **The forest's prediction is the average of the 50 prices.**
+5. **Why it beats one tree:** a single deep tree memorizes quirks of its rows (overfitting). Different trees make *different* mistakes, so averaging cancels many of them. That's why the forest can grow deeper (30 vs 20) yet still score better on unseen flights ($63.64 vs $72.93).
 
-**Linear regression** · 11 Dec 2026
-- Pipeline = `make_preprocessor(scale_numeric=True)` + `LinearRegression`, refitted inside every fold (route medians, categories and scaling learn from fitting rows only).
-- **CV MAE $86.19** (folds $85.80–$86.38, std $0.23) vs baseline $147.02: about **41% fewer dollars off**. The features clearly carry price information.
-- Added a "look inside" cell: fitted once on all training rows (unscaled) to show one ticket's prediction as a receipt of weights. ATL→BOS, 947 mi, non-stop, April, 1 day out: predicted $290.77 vs real $300.10. Weights are shared among related inputs, so single weights aren't causes.
+Example (made-up numbers): three trees price a ticket at $310, $290 and $330 → forest says $310. If one tree had a quirky $450, the others pull the average back toward the typical price.
 
-**Decision tree** · 11 Dec 2026
-- Problem hit: a tree on the sparse encoded matrix ran >10 minutes for one fit without finishing. Added `make_preprocessor(dense=True)` (float32 array, same values; new 8th unit test passes): ~10 seconds per fit.
-- Tuned `max_depth` with the same grouped CV (unscaled pipeline):
+### What we learned
+- **Overfitting vs underfitting:** an unlimited tree was $3 off on its study rows but $82 on new flights (memorizing); a depth-5 tree was $97 on both (too simple). The best setting sits in between and is found by CV, not by training error.
+- **Using features matters:** even linear regression cut the baseline's error by 41%; flexible models (tree, MLP, forest) capture curves and combinations (e.g. month × route) that a straight-line formula can't.
+- **Algorithm vs model** (Anas's catch): random forest is the algorithm; the *model* is that algorithm with our exact settings and inputs, trained on data. CV's 5 forests were throwaway copies used only to score the settings.
+- **A small gain can still be real** if it is consistent across all folds (seats: ~$1.21 in every fold, fold spread ~$0.35).
 
-  | max_depth | Training MAE | Validation MAE |
-  |---|---:|---:|
-  | 5 | $97.33 | $97.45 |
-  | 10 | $81.19 | $82.53 |
-  | 15 | $67.38 | $74.67 |
-  | **20** | $51.09 | **$72.93** |
-  | 25 | $33.51 | $74.71 |
-  | no limit | $3.35 | $82.14 |
+### Decisions made
+#15 model shortlist (course models + random forest) · #16 keep seats as recorded · #17 final model: random forest (50 trees, depth 30, `max_features=0.3`). Reasons are in the [Decision Log](DECISIONS.md).
 
-- **Best: depth 20, CV MAE $72.93** (std $0.48), beating linear regression ($86.19). Unlimited depth shows **overfitting**: $3 off on its study rows but $82 on unseen flights (it memorizes). Too shallow underfits (depth 5: $97 on both).
+### Challenges
+- **Speed:** a tree on the sparse matrix took >10 minutes per fit; a dense float32 matrix took ~10 seconds.
+- **Memory/heat:** a large (256, 128) MLP ran >45 min with ~9 GB of swap and was dropped; unlimited-depth forests were skipped for memory; forests used all 10 cores (the Mac ran hot).
+- **Process:** Anas switched to build-first, explain-as-we-go because of the deadline, and asked for the journal to hold milestones only.
 
-**MLP (neural network)** · 11–12 Dec 2026
-- Pipeline = scaled preprocessing + `MLPRegressor` (ReLU, Adam, 30 epochs fixed, seed 42), same grouped CV. Anas related it to the course's backpropagation lecture (forward pass → error → backpropagate → update weights, per epoch).
-- Problem hit: a 3-size run including a (256, 128) network ran >45 min with ~9 GB of swap and was stopped. Dropped that size; reran the two smaller ones with per-fold progress (~45 s and ~100 s per fold). Full notebook rerun confirmed the same numbers, no errors.
+### Limits
+- CV scores are estimates from training data; the honest final number comes from the one-time test evaluation (Phase 5).
+- Tuning was light: one setting per model, a few values each, fixed seeds. Other settings (more trees, learning rates) were not explored.
+- `seatsRemaining` helps slightly, but its zero meaning (Spirit/Sun Country) is still unverified.
 
-  | Hidden layers | Training MAE | Validation MAE | Std |
-  |---|---:|---:|---:|
-  | (64,) | $68.47 | $70.34 | $0.66 |
-  | **(128, 64)** | $59.35 | **$66.95** | $0.84 |
-
-- **Best so far: MLP (128, 64), CV MAE $66.95**, ahead of the tree ($72.93). Training/validation gap ~$8: mild overfitting, much smaller than the unlimited tree's.
-
-**Random forest (decision #15)** · 12 Dec 2026
-- Pipeline = dense unscaled preprocessing + `RandomForestRegressor(n_estimators=50, max_features=0.3, n_jobs=-1, random_state=42)`, same grouped CV. Unlimited depth skipped (several GB of memory for 50 full trees). ~45–65 s per fold on all 10 cores (the Mac ran hot but finished).
-
-  | max_depth | Training MAE | Validation MAE | Std |
-  |---|---:|---:|---:|
-  | 20 | $53.31 | $66.56 | $0.35 |
-  | **30** | $26.17 | **$63.64** | $0.38 |
-  | 40 | $14.14 | $64.46 | $0.34 |
-
-- **Best overall: random forest (depth 30), CV MAE $63.64**, ahead of MLP (128, 64) $66.95, tree $72.93, linear $86.19, baseline $147.02. Its training error is much lower than validation (memorizes more), yet it still generalizes best: averaging many varied trees cancels out single-tree mistakes. Numbers come from a standalone script running the identical pipeline; full-notebook rerun pending.
-
-**Seats check: does `seatsRemaining` help?** · 12 Dec 2026
-- Added `make_preprocessor(exclude=...)` (9th unit test passes). Random forest depth 30 without seats, same folds and seed.
-- Anas's prior rule: drop seats if the error is about the same (simpler model, unclear meaning). His hypothesis: Spirit's 0 may be a placeholder for "not recorded" (plausible, unverified).
-- Result: **with seats $63.64, without $64.85**. Dropping seats is worse by **$1.05–$1.32 in every one of the 5 folds** (fold spread only ~$0.35), so the small gain is consistent, not noise.
-- Anas asked whether to keep seats but drop Spirit's zeros. Dropping Spirit rows would leave Spirit tickets unpredictable; treating their 0 as "unknown" likely changes nothing, because only Spirit/Sun Country have 0 in training and the airline input already identifies them. **Decision #16:** keep seats as recorded (reason is the explanation Anas approved).
-
-### Next
-- Pick the final model; full-notebook verification run at the end of Phase 4.
+### Handoff to Phase 5 · Evaluation
+- Refit the final pipeline (decision #17) once on all 1,967,694 training rows; predict the 487,717 test rows **once**; report test MAE (plus RMSE/R² if useful) next to the CV estimate.
+- Charts: predicted vs real price, errors by price range/airline/route, so a good average can't hide weak groups.
+- Final full-notebook run of `notebooks/03_modeling.ipynb` to confirm every number above.

@@ -116,7 +116,7 @@ This replay preserves the order of learning and corrections. Current final state
 
 8. **Scaling:** StandardScaler uses `(value − training mean) / training standard deviation` for distance, seats, days left and duration after distance filling. Anas asked for a simpler example before approving implementation; the earlier divide-by-average teaching example illustrates scaling but is not StandardScaler's formula. *Check:* did prices change? → no, y stays in dollars. Indicators stay 0/1. Scaled/unscaled variants keep the same 157 columns. Trees use unscaled inputs; MLP can benefit from scaling, ordinary linear regression does not generally require it. Every statistic refits inside each CV training fold. Seven tests and full notebook pass. Final review was subsequently completed after the additional checks below.
 
-9. **Defense documentation:** use the Phase 3 journal's final source-column inventory and action-coverage tables to trace every current input/exclusion, default and check. Earlier intermediate states are preserved in the detailed record. Untested omissions are labeled, not presented as proven useless features. *Check:* does mean approximately zero mean every observation is zero? → no: individual values remain below/at/above the training average; `-0.0` can be a tiny rounded negative residual. No target prices were rescaled.
+9. **Defense documentation:** use the Phase 3 journal's source-column inventory to trace every current input/exclusion. Untested omissions are labeled, not presented as proven useless features. *Check:* does mean approximately zero mean every observation is zero? → no: individual values remain below/at/above the training average; `-0.0` can be a tiny rounded negative residual. No target prices were rescaled.
 
 10. **Final-review box plot:** after Anas asked about the TA's methods and said he felt lost, explained the plot and added a training-only price diagnostic. Q1 $196.60, median $302.60, Q3 $451.10; upper IQR fence $832.85. It flags 25,872 observations (1.31%), with no removals. *Check:* does a dot prove a bad record? → no. The negative lower fence is a calculated boundary, not an observed negative fare. Full-range and zoom panels show the same data. Anas correctly said a flagged fare may be genuine because of distance, connections or timing. Training follow-up: flagged median distance 2,743 vs 1,435 miles, connecting shares 86.6% vs 73.2%; external causes remain unverified. These are associations, not proof of cause. No rows removed.
 
@@ -132,7 +132,22 @@ This replay preserves the order of learning and corrections. Current final state
 
 **Closure:** Anas confirmed the final review on 6 Dec 2026 and requested closure. All 27 source columns have documented roles; all 14 notebook code cells match the latest successful execution. Keep zero-seat semantics as an explicit limitation, the 17 refundable observations as a rarity warning, and the with/without-seat validation comparison as a modeling follow-up. The earlier premature completion claim and corrections remain recorded. See the journal's oral-defense summary for the short explanation of the whole phase.
 
-**Next is Phase 4:** establish the predict-the-training-average baseline with MAE, then compare course models using grouped CV and the full preprocessing pipeline on raw training inputs. The test set remains reserved for final evaluation. No model was trained during preprocessing or its closure.
+---
+
+## Part 4c · Modeling replay (Phase 4, completed 12 Dec 2026)
+
+Open `notebooks/03_modeling.ipynb`. Teach one step at a time with the check question.
+
+1. **Fair scoring:** grouped 5-fold CV on training only; learn from 4 groups of flights, score on the 5th, repeat. MAE = average dollars off. *Check:* why not pick the winner by test score? → that tunes to the exam; the test is used once, at the end.
+2. **Baseline:** always guess the average (~$338) → **$147.02** off. *Check:* what does it ignore? → every feature.
+3. **Linear regression:** starting amount + Σ(weight × input) → **$86.19**. The notebook shows one ticket's price as a receipt of weights.
+4. **Decision tree:** yes/no questions ending in a leaf average; depth 20 best → **$72.93**. *Check:* unlimited depth is $3 off on study rows but $82 on new flights; why? → overfitting (memorizing).
+5. **MLP:** neural network trained by backpropagation (the course lecture); (128, 64) → **$66.95**; training loss falls every epoch.
+6. **Random forest** (decision #15): 50 trees on random row samples and random 30% of columns, prices averaged; depth 30 → **$63.64**, the best. *Check:* why does averaging help? → different trees make different mistakes, which cancel out.
+7. **Seats check:** without seats $64.85, worse in all 5 folds → keep (decision #16).
+8. **Final model** (decision #17): random forest, 50 trees, depth 30. *Check:* algorithm or model? → random forest is the algorithm; the model is it with our settings, trained on data.
+
+**Next is Phase 5:** train the final model on all training rows, test it once on the hidden test set, and chart its errors.
 
 ## Part 5 · Mini defense check
 
@@ -143,6 +158,8 @@ Ask these one at a time, then give a short score and point out which parts to re
 4. Why split by flight?
 5. What's the base-rate problem? Give our example.
 6. Why can a low correlation be misleading?
+7. Why grouped cross-validation instead of the test set to choose a model?
+8. How does a random forest make a prediction, and why does it beat one tree?
 
 ---
 
