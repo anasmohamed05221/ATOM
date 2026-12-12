@@ -215,3 +215,10 @@ Example (made-up numbers): three trees price a ticket at $310, $290 and $330 →
 
 - **Test MAE $63.61 vs CV estimate $63.64:** the grouped CV predicted unseen-flight performance almost exactly, which supports the evaluation method. The model explains about 73% of price variation; RMSE well above MAE shows that some large misses exist.
 - Saved the fitted model to `data/models/atom_random_forest.joblib` (git-ignored): **645 MB compressed**. That's large for the demo (load time, can't go on GitHub); to address when building it.
+
+**"Accuracy" and where the model struggles** · 12 Dec 2026
+- Anas asked for the model's accuracy (an expected buzzword). Accuracy is a classification metric, so we report regression equivalents on the test set: **MAPE 22.1%** (median 14.7%); **61.0% of tickets within ±20%** of the real price, 37.9% within ±10%, 55.4% within ±$50.
+- Charts in `04_evaluate.ipynb` (test predictions only, nothing retuned):
+  - Predicted vs real: points cluster along the diagonal up to ~$800; above that, predictions spread out and tend to come in too low.
+  - Error by real price: < $150 **$45**, $150–300 $51, $300–500 $63, $500–800 $86, **$800+ $267** (only 8,640 tickets). Rare expensive fares drive the biggest misses, as predicted in EDA (right-skewed prices).
+  - Error by airline group: Spirit $56, Multiple airlines $58, American $58 … Alaska $80, Sun Country $100 (smallest group, 1,619 tickets).
