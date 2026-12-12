@@ -198,3 +198,20 @@ Example (made-up numbers): three trees price a ticket at $310, $290 and $330 →
 - Refit the final pipeline (decision #17) once on all 1,967,694 training rows; predict the 487,717 test rows **once**; report test MAE (plus RMSE/R² if useful) next to the CV estimate.
 - Charts: predicted vs real price, errors by price range/airline/route, so a good average can't hide weak groups.
 - Final full-notebook run (12 Dec) reproduced every number above with no errors; its outputs are saved in `notebooks/03_modeling.ipynb`.
+
+---
+
+## Phase 5 · Evaluation · 12 Dec 2026 · in progress
+
+### Running notes
+
+**Final model and one-time test score** · 12 Dec 2026
+- `notebooks/04_evaluate.ipynb`: refit the decision #17 pipeline (random forest, 50 trees, depth 30, `max_features=0.3`, full preprocessing) on all 1,967,694 training rows (59 s), then scored the 487,717 test rows (35,483 unseen flights) once. No setting changed afterwards.
+
+  | | MAE | RMSE | R² |
+  |---|---:|---:|---:|
+  | **Random forest (final)** | **$63.61** | $98.33 | 0.731 |
+  | Baseline (training average) | $147.54 | $189.51 | 0.000 |
+
+- **Test MAE $63.61 vs CV estimate $63.64:** the grouped CV predicted unseen-flight performance almost exactly, which supports the evaluation method. The model explains about 73% of price variation; RMSE well above MAE shows that some large misses exist.
+- Saved the fitted model to `data/models/atom_random_forest.joblib` (git-ignored): **645 MB compressed**. That's large for the demo (load time, can't go on GitHub); to address when building it.
