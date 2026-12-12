@@ -188,5 +188,16 @@ Reusable code: [scripts/preprocessing.py](../scripts/preprocessing.py) (`make_pr
 
 - **Best so far: MLP (128, 64), CV MAE $66.95**, ahead of the tree ($72.93). Training/validation gap ~$8: mild overfitting, much smaller than the unlimited tree's.
 
+**Random forest (decision #15)** · 12 Dec 2026
+- Pipeline = dense unscaled preprocessing + `RandomForestRegressor(n_estimators=50, max_features=0.3, n_jobs=-1, random_state=42)`, same grouped CV. Unlimited depth skipped (several GB of memory for 50 full trees). ~45–65 s per fold on all 10 cores (the Mac ran hot but finished).
+
+  | max_depth | Training MAE | Validation MAE | Std |
+  |---|---:|---:|---:|
+  | 20 | $53.31 | $66.56 | $0.35 |
+  | **30** | $26.17 | **$63.64** | $0.38 |
+  | 40 | $14.14 | $64.46 | $0.34 |
+
+- **Best overall: random forest (depth 30), CV MAE $63.64**, ahead of MLP (128, 64) $66.95, tree $72.93, linear $86.19, baseline $147.02. Its training error is much lower than validation (memorizes more), yet it still generalizes best: averaging many varied trees cancels out single-tree mistakes. Numbers come from a standalone script running the identical pipeline; full-notebook rerun pending.
+
 ### Next
-- Random forest, then the with/without-seats check.
+- Full-notebook verification run; then the with/without-seats check on the best model.
