@@ -201,24 +201,37 @@ Example (made-up numbers): three trees price a ticket at $310, $290 and $330 →
 
 ---
 
-## Phase 5 · Evaluation · 12 Dec 2026 · in progress
+## Phase 5 · Evaluation · 12 Dec 2026 · completed
 
-### Running notes
+### Goal
+Measure the final model honestly on flights it has never seen, and find where it works well or struggles.
 
-**Final model and one-time test score** · 12 Dec 2026
-- `notebooks/04_evaluate.ipynb`: refit the decision #17 pipeline (random forest, 50 trees, depth 30, `max_features=0.3`, full preprocessing) on all 1,967,694 training rows (59 s), then scored the 487,717 test rows (35,483 unseen flights) once. No setting changed afterwards.
+### What we did
+- `notebooks/04_evaluate.ipynb`: refit the decision #17 pipeline (random forest, 50 trees, depth 30, `max_features=0.3`, full preprocessing) on all 1,967,694 training rows (59 s), then predicted the 487,717 test rows (35,483 unseen flights) **once**. No setting was changed after seeing test results.
+- Saved the fitted model to `data/models/atom_random_forest.joblib` (git-ignored, **645 MB** compressed) for the demo.
+- Added "accuracy-style" metrics and three error charts.
 
-  | | MAE | RMSE | R² |
-  |---|---:|---:|---:|
-  | **Random forest (final)** | **$63.61** | $98.33 | 0.731 |
-  | Baseline (training average) | $147.54 | $189.51 | 0.000 |
+### Results (test set)
+| | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| **Random forest (final)** | **$63.61** | $98.33 | 0.731 |
+| Baseline (training average) | $147.54 | $189.51 | 0.000 |
 
-- **Test MAE $63.61 vs CV estimate $63.64:** the grouped CV predicted unseen-flight performance almost exactly, which supports the evaluation method. The model explains about 73% of price variation; RMSE well above MAE shows that some large misses exist.
-- Saved the fitted model to `data/models/atom_random_forest.joblib` (git-ignored): **645 MB compressed**. That's large for the demo (load time, can't go on GitHub); to address when building it.
+- **Test MAE $63.61 vs CV estimate $63.64:** grouped CV predicted real performance almost exactly, which supports the method.
+- "Accuracy" (a classification term) as regression equivalents: **MAPE 22.1%** (Mean Absolute Percentage Error; median 14.7%), **61.0% of tickets within ±20%** of the real price, 37.9% within ±10%, 55.4% within ±$50. R² 0.73 = explains ~73% of price variation.
+- Error by real price: < $150 $45 · $150–300 $51 · $300–500 $63 · $500–800 $86 · **$800+ $267** (8,640 tickets). Predictions track the diagonal up to ~$800, then spread out and tend to come in too low.
+- Error by airline group: Spirit $56, Multiple airlines $58, American $58, United $66, Delta $67, Frontier $71, JetBlue $73, Alaska $80, Sun Country $100 (1,619 tickets).
 
-**"Accuracy" and where the model struggles** · 12 Dec 2026
-- Anas asked for the model's accuracy (an expected buzzword). Accuracy is a classification metric, so we report regression equivalents on the test set: **MAPE 22.1%** (median 14.7%); **61.0% of tickets within ±20%** of the real price, 37.9% within ±10%, 55.4% within ±$50.
-- Charts in `04_evaluate.ipynb` (test predictions only, nothing retuned):
-  - Predicted vs real: points cluster along the diagonal up to ~$800; above that, predictions spread out and tend to come in too low.
-  - Error by real price: < $150 **$45**, $150–300 $51, $300–500 $63, $500–800 $86, **$800+ $267** (only 8,640 tickets). Rare expensive fares drive the biggest misses, as predicted in EDA (right-skewed prices).
-  - Error by airline group: Spirit $56, Multiple airlines $58, American $58 … Alaska $80, Sun Country $100 (smallest group, 1,619 tickets).
+### What we learned
+- An honest validation method pays off: the CV estimate matched the final exam score.
+- The model is strongest on common, cheaper fares and weakest on rare expensive ones, matching the EDA finding of right-skewed prices (fewer examples to learn from).
+
+### Limits
+- Test = held-out flights from the same 2022 period, not future dates; performance on later years is unknown.
+- Economy only; premium cabins are out of scope.
+- RMSE well above MAE: a minority of large misses, mostly $800+ fares.
+
+### Handoff to Phase 6 · Report, demo and defense
+- Defense prep is #1: three privately sent, same-looking cheat sheets (deep / medium / simple) covering the whole project.
+- Demo: a notebook prediction cell + a minimal, clean Streamlit page. Handle the 645 MB model (load time; can't go on GitHub).
+- Report from the journal; slides just in case.

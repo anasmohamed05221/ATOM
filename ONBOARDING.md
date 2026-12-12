@@ -147,7 +147,14 @@ Open `notebooks/03_modeling.ipynb`. Teach one step at a time with the check ques
 7. **Seats check:** without seats $64.85, worse in all 5 folds → keep (decision #16).
 8. **Final model** (decision #17): random forest, 50 trees, depth 30. *Check:* algorithm or model? → random forest is the algorithm; the model is it with our settings, trained on data.
 
-**Next is Phase 5:** train the final model on all training rows, test it once on the hidden test set, and chart its errors.
+## Part 4d · Evaluation replay (Phase 5, completed 12 Dec 2026)
+
+Open `notebooks/04_evaluate.ipynb`.
+1. **One-time test:** final forest trained on all training rows, tested once → **$63.61** off (CV estimated $63.64). *Check:* why does that match matter? → it shows our practice scoring was honest.
+2. **"Accuracy":** a classification word; for prices we say MAPE 22% (average % off), 61% of tickets within ±20%, R² 0.73.
+3. **Where it struggles:** $800+ tickets ($267 off) because they're rare; best on cheap, common fares.
+
+**Next is Phase 6:** cheat sheets, demo, report.
 
 ## Part 5 · Mini defense check
 
