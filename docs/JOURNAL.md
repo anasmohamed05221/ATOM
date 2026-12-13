@@ -244,3 +244,8 @@ Measure the final model honestly on flights it has never seen, and find where it
 
 **Defense cheat sheets** · 13 Dec 2026
 - Wrote three private defense cheat sheets **outside the repo** (`~/Projects/ATOM-defense/`), each sent privately by Anas: same title, sections and numbers, different depth. The two shared versions explain every term in plain words with an everyday example, a contrast (e.g. supervised vs unsupervised, regression vs classification) and its ATOM mapping, in a catchy short-video style, per Anas's feedback.
+
+**Demo A · Notebook prediction** · 13 Dec 2026
+- `scripts/predict.py` + `notebooks/05_demo.ipynb`: load the saved model (~5 s), enter route, airline, non-stop, basic economy, flight date and booking date, and get a price. Distance is left missing for the model's route-median step; duration/seats/elapsed days come from typical **training** itineraries (`data/models/demo_lookup.csv`, 3,544 combinations, git-ignored). Choices are limited to combinations seen in training.
+- Example: JFK→LAX, Delta non-stop, 15 Jul 2022, booked 44 days ahead → **$505**.
+- Notebook style (Anas): each notebook is now a title plus one line, with a one-line label above every code cell; long explanations live in the journal and cheat sheets. Applied to notebooks 01–05 (markdown only; code and outputs unchanged).
