@@ -268,5 +268,8 @@ Measure the final model honestly on flights it has never seen, and find where it
 - Reorganized the code into one script per pipeline phase, without changing the model: `data.py` (`load_sample`, `keep_economy`, `split_by_flight`, `make_inputs`), `preprocessing.py` (`RouteDistanceImputer`, `make_preprocessor`), new `models.py` (`make_*` per model, `cross_validate_mae`, `make_final_model`) and new `evaluate.py` (`regression_scores`, `percentage_scores`). Notebooks 01–04 call these instead of repeating code.
 - Checked, not assumed: the new split is identical to the old one; notebooks 01–02 re-run with the same numbers; notebook 03's old and new code gave identical outputs side by side on 1,500 flights (full-data results kept, no retraining); notebook 04's scores and charts match using the saved model (test MAE $63.612, RMSE $98.331, R² 0.731); `make_final_model()` has the same 47 settings as the saved model; 9 unit tests pass.
 - Duplicates: 0 exact duplicate rows in the whole sample. 2.35% of training rows match on the 12 inputs + price but differ in columns we don't feed the model (flight ID, search date, fare code), so they're real tickets. The real repeat, the same flight on many search days (~14 rows per flight), is handled by the split by flight.
-- `docs/CODE_MAP.md`: which file and function does each step, and how the code flows. Also added as section 11 of the three cheat sheets.
+- `docs/CODE_MAP.md`: which file and function does each step, and how the code flows. The cheat sheets stay as sent; code prep gets its own document.
 
+
+**Code Guide PDFs** · 13 Dec 2026
+- Three private Code Guide PDFs outside the repo (deep / medium / simple; same title, 10 sections and numbers): where each phase lives, every key function with its real code (highlighted, pulled straight from `scripts/`), a "show me the function that…" table incl. duplicates, code words, the end-to-end flow and VS Code shortcuts. The cheat sheets stay as sent.
