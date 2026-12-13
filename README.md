@@ -5,3 +5,4 @@ Airfare Timing Optimization Model: predicting US flight ticket prices with machi
 
 - Project journey: [docs/JOURNAL.md](docs/JOURNAL.md)
 - Decisions and why: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Where each step lives in the code: [docs/CODE_MAP.md](docs/CODE_MAP.md)

@@ -1,4 +1,4 @@
-"""Cut the 31 GB Expedia dataset down to about 3% of flights.
+"""Data acquisition: cut the 31 GB Expedia dataset down to about 3% of flights.
 
 Why: the full file does not fit in memory (16 GB RAM). We keep whole flights
 (every row of a chosen legId), so each flight keeps its full price history.

@@ -156,6 +156,10 @@ Open `notebooks/04_evaluate.ipynb`.
 
 **Next is Phase 6:** cheat sheets, demo, report.
 
+## Part 4e · Code walkthrough
+
+Open `docs/CODE_MAP.md`. The lecturer asks "show me the function that…", so walk the code once: for each row, open the file, find the function and say in one sentence what it does. *Check:* where are missing values handled? → `RouteDistanceImputer` in `scripts/preprocessing.py`. Where is the train/test split? → `split_by_flight` in `scripts/data.py`.
+
 ## Part 5 · Mini defense check
 
 Ask these one at a time, then give a short score and point out which parts to review:
