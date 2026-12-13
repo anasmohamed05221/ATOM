@@ -235,3 +235,12 @@ Measure the final model honestly on flights it has never seen, and find where it
 - Defense prep is #1: three privately sent, same-looking cheat sheets (deep / medium / simple) covering the whole project.
 - Demo: a notebook prediction cell + a minimal, clean Streamlit page. Handle the 645 MB model (load time; can't go on GitHub).
 - Report from the journal; slides just in case.
+
+---
+
+## Phase 6 · Report, demo and defense · 13 Dec 2026 · in progress
+
+### Running notes
+
+**Defense cheat sheets** · 13 Dec 2026
+- Wrote three private defense cheat sheets **outside the repo** (`~/Projects/ATOM-defense/`), each sent privately by Anas: same title, sections and numbers, different depth. The two shared versions explain every term in plain words with an everyday example, a contrast (e.g. supervised vs unsupervised, regression vs classification) and its ATOM mapping, in a catchy short-video style, per Anas's feedback.
