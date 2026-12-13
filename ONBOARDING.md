@@ -151,7 +151,7 @@ Open `notebooks/03_modeling.ipynb`. Teach one step at a time with the check ques
 
 Open `notebooks/04_evaluate.ipynb`.
 1. **One-time test:** final forest trained on all training rows, tested once → **$63.61** off (CV estimated $63.64). *Check:* why does that match matter? → it shows our practice scoring was honest.
-2. **"Accuracy":** a classification word; for prices we say MAPE 22% (average % off), 61% of tickets within ±20%, R² 0.73.
+2. **Metrics:** regression metrics (MAE, RMSE, R², MAPE) fit a price model; accuracy, precision, recall, F1 and ROC-AUC are for classification. MAPE 22% (average % off), 61% of tickets within ±20%, R² 0.73.
 3. **Where it struggles:** $800+ tickets ($267 off) because they're rare; best on cheap, common fares.
 
 **Next is Phase 6:** cheat sheets, demo, report.

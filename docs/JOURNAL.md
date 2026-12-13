@@ -209,7 +209,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 ### What we did
 - `notebooks/04_evaluate.ipynb`: refit the decision #17 pipeline (random forest, 50 trees, depth 30, `max_features=0.3`, full preprocessing) on all 1,967,694 training rows (59 s), then predicted the 487,717 test rows (35,483 unseen flights) **once**. No setting was changed after seeing test results.
 - Saved the fitted model to `data/models/atom_random_forest.joblib` (git-ignored, **645 MB** compressed) for the demo.
-- Added "accuracy-style" metrics and three error charts.
+- Added percentage-error metrics and three error charts.
 
 ### Results (test set)
 | | MAE | RMSE | R² |
@@ -218,7 +218,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 | Baseline (training average) | $147.54 | $189.51 | 0.000 |
 
 - **Test MAE $63.61 vs CV estimate $63.64:** grouped CV predicted real performance almost exactly, which supports the method.
-- "Accuracy" (a classification term) as regression equivalents: **MAPE 22.1%** (Mean Absolute Percentage Error; median 14.7%), **61.0% of tickets within ±20%** of the real price, 37.9% within ±10%, 55.4% within ±$50. R² 0.73 = explains ~73% of price variation.
+- Metrics are regression metrics (the course's examples, such as accuracy, precision, recall, F1 and ROC-AUC, are for classification): MAE, RMSE, R² above, plus percentage errors: **MAPE 22.1%** (Mean Absolute Percentage Error; median 14.7%), **61.0% of tickets within ±20%** of the real price, 37.9% within ±10%, 55.4% within ±$50. R² 0.73 = explains ~73% of price variation.
 - Error by real price: < $150 $45 · $150–300 $51 · $300–500 $63 · $500–800 $86 · **$800+ $267** (8,640 tickets). Predictions track the diagonal up to ~$800, then spread out and tend to come in too low.
 - Error by airline group: Spirit $56, Multiple airlines $58, American $58, United $66, Delta $67, Frontier $71, JetBlue $73, Alaska $80, Sun Country $100 (1,619 tickets).
 
@@ -249,3 +249,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 - `scripts/predict.py` + `notebooks/05_demo.ipynb`: load the saved model (~5 s), enter route, airline, non-stop, basic economy, flight date and booking date, and get a price. Distance is left missing for the model's route-median step; duration/seats/elapsed days come from typical **training** itineraries (`data/models/demo_lookup.csv`, 3,544 combinations, git-ignored). Choices are limited to combinations seen in training.
 - Example: JFK→LAX, Delta non-stop, 15 Jul 2022, booked 44 days ahead → **$505**.
 - Notebook style (Anas): each notebook is now a title plus one line, with a one-line label above every code cell; long explanations live in the journal and cheat sheets. Applied to notebooks 01–05 (markdown only; code and outputs unchanged).
+
+**14-day price view → future work** · 13 Dec 2026
+- Anas asked whether the demo could show a 14-day price outlook by re-running the model with different booking dates. Technically possible, but tested curves (JFK→LAX, ATL→BOS, ORD→DEN for 20 Jul) zigzag by $20–60 day to day with no clear trend, smaller than the model's $64 average error, so they mostly show noise.
+- Anas's point, accepted: "buy now or wait" itself is software logic on top of a forecast (wait if any future predicted price is below today's). The real future work is a **forecasting model accurate at day-to-day changes for the same flight**, trained on earlier dates and tested on later ones. Likely to stay undone because of the deadline. The demo shows one price.
