@@ -4,6 +4,8 @@ All models are compared with the same grouped 5-fold cross-validation on
 training data only; the test set is used once, in notebook 04.
 """
 
+from pathlib import Path
+
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
@@ -14,6 +16,7 @@ from sklearn.tree import DecisionTreeRegressor
 
 from scripts.preprocessing import make_preprocessor
 
+MODEL_PATH = Path(__file__).resolve().parents[1] / 'data/models/atom_random_forest.joblib'
 SEED = 42
 CV_FOLDS = GroupKFold(n_splits=5)  # each flight's tickets stay in one fold
 
