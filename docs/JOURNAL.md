@@ -273,3 +273,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 
 **Code Guide PDFs** · 13 Dec 2026
 - Three private Code Guide PDFs outside the repo (deep / medium / simple; same title, 10 sections and numbers): where each phase lives, every key function with its real code (highlighted, pulled straight from `scripts/`), a "show me the function that…" table incl. duplicates, code words, the end-to-end flow and VS Code shortcuts. The cheat sheets stay as sent.
+
+**Report and README** · 13 Dec 2026
+- `docs/report/ATOM_Report.pdf` (11 pages) + `REPORT.md` (web version) + 7 figures taken from the notebooks' saved outputs. Sections follow the course guideline: problem, data, EDA, preprocessing, model selection, implementation (code listings pulled from `scripts/`), results, limitations, conclusions/future work, references.
+- README: summary, results, project structure and a "how to run" (install, data, notebooks in order with run times, tests, demo).
