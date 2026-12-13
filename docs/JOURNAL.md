@@ -253,3 +253,12 @@ Measure the final model honestly on flights it has never seen, and find where it
 **14-day price view → future work** · 13 Dec 2026
 - Anas asked whether the demo could show a 14-day price outlook by re-running the model with different booking dates. Technically possible, but tested curves (JFK→LAX, ATL→BOS, ORD→DEN for 20 Jul) zigzag by $20–60 day to day with no clear trend, smaller than the model's $64 average error, so they mostly show noise.
 - Anas's point, accepted: "buy now or wait" itself is software logic on top of a forecast (wait if any future predicted price is below today's). The real future work is a **forecasting model accurate at day-to-day changes for the same flight**, trained on earlier dates and tested on later ones. Likely to stay undone because of the deadline. The demo shows one price.
+
+**Demo B · Web page design** · 13 Dec 2026
+- Mocked options on a design canvas, in IFBA's look (navy/teal/coral, Arial, the IFBA mark beside "ATOM"). After Anas asked for a result that feels "intelligent", every option uses real model facts only: the 50 trees' actual votes for the example flight ($454–$564, average $505), the real pipeline steps (distance filled 2,458 mi → 159 features → 50 trees → averaged in 0.04 s) and the route's usual training fares ($359–$489).
+- Anas chose **D · Forest run**: an animated run where the steps tick, 50 trees light up and drop their votes, a running-average needle settles, then the final price appears with its likely range (±$64) and route context. Tagline pending.
+
+**Demo B · Web page built** · 13 Dec 2026
+- `app/atom_app.py` (Streamlit, run with `uv run streamlit run app/atom_app.py`) + `app/forest_run.html` (the animated panel) + `app/logo.svg` (IFBA mark) + `.streamlit/config.toml` (IFBA colours, usage stats off). Streamlit added to the project.
+- `scripts/predict.py` gained `explain()`: every tree's real vote, the filled distance, feature count, timing, ±$63.61 test error and the route's usual training fares (middle half, 25th–75th percentile); plus `nonstop_options()`. Booking must be 1–60 days before the flight, the range in our data; flight dates are limited to 17 Apr–19 Nov 2022.
+- Checked: headless Streamlit app test (first load, predict JFK→LAX $504.61 "Above usual", ATL→BOS $434.78, an October flight $274.26, with no errors), panel JS syntax and a full render of the animation with real data (50 dots, final price, axis), and the server starts and answers its health check. Not yet checked: Anas viewing it in a real browser and on phone width.
