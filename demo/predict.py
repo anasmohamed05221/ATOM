@@ -5,7 +5,7 @@ distance or exact duration. Distance is left missing so the model's own
 route-median imputer fills it; duration, seats and elapsed days come from the
 typical values of matching *training* itineraries (demo_lookup.csv).
 
-Build the lookup once:  uv run python -m scripts.predict
+Build the lookup once:  uv run python -m demo.predict
 """
 
 import time

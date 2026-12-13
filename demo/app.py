@@ -1,8 +1,8 @@
 """ATOM demo page: price one US economy flight and watch the random forest decide.
 
-Run from the project root:  uv run streamlit run app/atom_app.py
+Run from the project root:  uv run streamlit run demo/app.py
 Needs data/models/atom_random_forest.joblib (notebook 04) and demo_lookup.csv
-(uv run python -m scripts.predict).
+(uv run python -m demo.predict).
 """
 
 import json
@@ -15,7 +15,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts import predict  # noqa: E402
+from demo import predict  # noqa: E402
 
 AIRPORTS = {
     'ATL': 'Atlanta', 'BOS': 'Boston', 'CLT': 'Charlotte', 'DEN': 'Denver',
@@ -24,10 +24,10 @@ AIRPORTS = {
     'OAK': 'Oakland', 'ORD': 'Chicago O\'Hare', 'PHL': 'Philadelphia', 'SFO': 'San Francisco',
 }
 FIRST_FLIGHT, LAST_FLIGHT = date(2022, 4, 17), date(2022, 11, 19)  # flight dates in our data
-LOGO = (ROOT / 'app' / 'logo.svg').read_text()
-PANEL = (ROOT / 'app' / 'forest_run.html').read_text()
+LOGO = (ROOT / 'demo' / 'logo.svg').read_text()
+PANEL = (ROOT / 'demo' / 'forest_run.html').read_text()
 
-st.set_page_config(page_title='ATOM', page_icon=str(ROOT / 'app' / 'logo.svg'), layout='wide')
+st.set_page_config(page_title='ATOM', page_icon=str(ROOT / 'demo' / 'logo.svg'), layout='wide')
 st.markdown("""<style>
 #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"] {display: none;}
 .block-container {padding-top: 0; max-width: 1240px;}
