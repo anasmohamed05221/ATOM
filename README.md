@@ -3,7 +3,6 @@ Airfare Timing Optimization Model: predicting US flight ticket prices with machi
 
 ATOM is a supervised regression model that predicts a US domestic economy ticket's price (`totalFare`) from its route, airline, dates and fare type. The final model is a random forest. On unseen flights it scores **MAE $63.61**, **RMSE $98.33** and **R² 0.73**, with 61% of predictions within ±20% of the real price. A predict-the-average baseline scores MAE $147.54.
 
-- **Report:** [docs/report/ATOM_Report.pdf](docs/report/ATOM_Report.pdf) ([web version](docs/report/REPORT.md))
 - **Where each step lives in the code:** [docs/CODE_MAP.md](docs/CODE_MAP.md)
 
 ## Project structure
@@ -21,7 +20,7 @@ notebooks/    run each phase and show the results
   03_modeling     model comparison with cross-validation
   04_evaluate     final training + test evaluation
 demo/         optional demo: notebook + web page
-docs/         report, code map
+docs/         code map
 ```
 
 ## How to run
