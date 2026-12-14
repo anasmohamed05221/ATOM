@@ -19,6 +19,7 @@ notebooks/    run each phase and show the results
   02_preprocess   preprocessing
   03_modeling     model comparison with cross-validation
   04_evaluate     final training + test evaluation
+tests/        unit tests for the preprocessing
 demo/         optional demo: notebook + web page
 docs/         code map
 ```
@@ -54,7 +55,7 @@ Every notebook already shows its saved results, so you can read them without run
 **4. Tests:**
 
 ```
-uv run python -m unittest scripts.test_preprocessing
+uv run python -m unittest tests.test_preprocessing
 ```
 
 **5. Demo (optional).** This needs the model saved by notebook 04:
