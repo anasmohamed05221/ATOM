@@ -5,8 +5,6 @@ ATOM is a supervised regression model that predicts a US domestic economy ticket
 
 - **Report:** [docs/report/ATOM_Report.pdf](docs/report/ATOM_Report.pdf) ([web version](docs/report/REPORT.md))
 - **Where each step lives in the code:** [docs/CODE_MAP.md](docs/CODE_MAP.md)
-- **Decisions and why:** [docs/DECISIONS.md](docs/DECISIONS.md)
-- **Project journey:** [docs/JOURNAL.md](docs/JOURNAL.md)
 
 ## Project structure
 
@@ -23,7 +21,7 @@ notebooks/    run each phase and show the results
   03_modeling     model comparison with cross-validation
   04_evaluate     final training + test evaluation
 demo/         optional demo: notebook + web page
-docs/         report, code map, decisions, journal
+docs/         report, code map
 ```
 
 ## How to run
@@ -70,5 +68,3 @@ uv run streamlit run demo/app.py   # web page
 ## Data and license
 
 Data: [Flight Prices](https://www.kaggle.com/datasets/dilwong/flightprices) by Dillon Wong, CC BY 4.0. Code: MIT License.
-
-**New to the team?** Open [Claude Code](https://claude.com/claude-code) in this repo and say: *"Onboard me using ONBOARDING.md."*

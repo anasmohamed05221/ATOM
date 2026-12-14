@@ -319,5 +319,3 @@ ATOM predicts US economy ticket prices with an average error of $63.61 on unseen
 4. McKinney, W. (2010). Data Structures for Statistical Computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61.
 5. Hunter, J. D. (2007). Matplotlib: A 2D Graphics Environment. *Computing in Science & Engineering*, 9(3), 90–95.
 6. CS366 Introduction to Artificial Intelligence, course lectures (supervised learning, decision trees, backpropagation), 2026.
-
-The full decision log with the reason for every choice is in `docs/DECISIONS.md`, and the project journal in `docs/JOURNAL.md`.

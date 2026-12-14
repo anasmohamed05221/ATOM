@@ -61,7 +61,7 @@ def make_random_forest(max_depth=30, exclude=()):
 
 
 def make_final_model():
-    """The chosen model (decision #17): random forest with depth 30."""
+    """The chosen model: random forest with depth 30 (lowest cross-validation error)."""
     return make_random_forest(max_depth=30)
 
 

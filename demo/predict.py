@@ -21,7 +21,7 @@ LOOKUP_PATH = MODELS_DIR / 'demo_lookup.csv'
 ROUTE_KEYS = ['startingAirport', 'destinationAirport', 'airline', 'isNonStop']
 
 
-TEST_MAE = 63.61  # final model's average error on the held-out test set (Phase 5)
+TEST_MAE = 63.61  # final model's average error on the held-out test set
 
 
 def build_lookup(X_train, y_train):
