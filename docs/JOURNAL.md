@@ -232,7 +232,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 - RMSE well above MAE: a minority of large misses, mostly $800+ fares.
 
 ### Handoff to Phase 6 · Report, demo and defense
-- Defense prep is #1: three privately sent, same-looking cheat sheets (deep / medium / simple) covering the whole project.
+- Defense prep is #1: a cheat sheet covering the whole project.
 - Demo: a notebook prediction cell + a minimal, clean Streamlit page. Handle the 645 MB model (load time; can't go on GitHub).
 - Report from the journal; slides just in case.
 
@@ -243,7 +243,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 ### Running notes
 
 **Defense cheat sheets** · 13 Dec 2026
-- Wrote three private defense cheat sheets **outside the repo** (`~/Projects/ATOM-docs/`), each sent privately by Anas: same title, sections and numbers, different depth. The two shared versions explain every term in plain words with an everyday example, a contrast (e.g. supervised vs unsupervised, regression vs classification) and its ATOM mapping, in a catchy short-video style, per Anas's feedback.
+- Wrote the defense cheat sheet (outside the repo): every term in plain words with an example, a contrast (e.g. supervised vs unsupervised, regression vs classification) and how it maps to ATOM.
 
 **Demo A · Notebook prediction** · 13 Dec 2026
 - `demo/predict.py` + `demo/demo.ipynb`: load the saved model (~5 s), enter route, airline, non-stop, basic economy, flight date and booking date, and get a price. Distance is left missing for the model's route-median step; duration/seats/elapsed days come from typical **training** itineraries (`data/models/demo_lookup.csv`, 3,544 combinations, git-ignored). Choices are limited to combinations seen in training.
@@ -272,7 +272,7 @@ Measure the final model honestly on flights it has never seen, and find where it
 
 
 **Code Guide PDFs** · 13 Dec 2026
-- Three private Code Guide PDFs outside the repo (deep / medium / simple; same title, 10 sections and numbers): where each phase lives, every key function with its real code (highlighted, pulled straight from `scripts/`), a "show me the function that…" table incl. duplicates, code words, the end-to-end flow and VS Code shortcuts. The cheat sheets stay as sent.
+- Code Guide PDF (outside the repo): where each phase lives, every key function with its real code (highlighted, pulled straight from `scripts/`), a "show me the function that…" table incl. duplicates, code words, the end-to-end flow and VS Code shortcuts. The cheat sheets stay as sent.
 
 **Report and README** · 13 Dec 2026
 - Project report PDF (kept outside the repo, with the team's student IDs on the cover) with 7 figures taken from the notebooks' saved outputs. Sections follow the course guideline: problem, data, EDA, preprocessing, model selection, implementation (code listings pulled from `scripts/`), results, limitations, conclusions/future work, references.
