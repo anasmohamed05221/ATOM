@@ -8,8 +8,8 @@ Where each step of the ML pipeline lives. The **notebooks** run the steps and sh
 |---|---|---|
 | Data acquisition | — | `scripts/make_sample.py` |
 | Exploratory data analysis (EDA) | `notebooks/01_explore.ipynb` | — |
-| Preprocessing: cleaning and split | `notebooks/02_preprocess.ipynb`, Steps 1–5 | `scripts/data.py` |
-| Preprocessing: transformation | `notebooks/02_preprocess.ipynb`, Steps 6–8 | `scripts/preprocessing.py` |
+| Preprocessing: cleaning and split | `notebooks/02_preprocess.ipynb`, Steps 1–4 | `scripts/data.py` |
+| Preprocessing: transformation | `notebooks/02_preprocess.ipynb`, Steps 5–7 | `scripts/preprocessing.py` |
 | Model building and training | `notebooks/03_modeling.ipynb` | `scripts/models.py` |
 | Model evaluation | `notebooks/04_evaluate.ipynb` | `scripts/evaluate.py` |
 | Tests | — | `scripts/test_preprocessing.py` (9 unit tests) |
