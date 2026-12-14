@@ -212,10 +212,10 @@ class RouteDistanceImputer(TransformerMixin, BaseEstimator):
 *Listing 3. The final model: preprocessing + random forest in one pipeline (scripts/models.py)*
 
 ```python
-def make_random_forest(max_depth=30, exclude=()):
+def make_random_forest(max_depth=30):
     """50 trees, each trained on a bootstrap sample and trying 30% of the columns per split."""
     return Pipeline([
-        ('prep', make_preprocessor(dense=True, exclude=exclude)),
+        ('prep', make_preprocessor(dense=True)),
         ('model', RandomForestRegressor(
             n_estimators=50, max_depth=max_depth, max_features=0.3, n_jobs=-1, random_state=SEED,
         )),
@@ -258,7 +258,6 @@ def cross_validate_mae(model, X, y, groups, return_models=False):
 
 - **Tuning:** tree depth 5 / 10 / 15 / 20 / 25 / unlimited → $97.45 / $82.53 / $74.67 / **$72.93** / $74.71 / $82.14. Forest depth 20 / **30** / 40 → $66.56 / **$63.64** / $64.46. MLP (64,) → $70.34.
 - **Overfitting:** an unlimited tree was $3 off on its own training rows but $82 off on new flights; a depth-5 tree was too simple ($97 on both). Cross-validation found the balance.
-- **Feature check:** removing `seatsRemaining` made the forest worse in all 5 folds ($64.85), so it was kept.
 
 **Final model:** random forest, 50 trees, maximum depth 30, 30% of columns per split, trained once on all 1,967,694 training tickets (59 seconds).
 

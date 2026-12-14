@@ -50,10 +50,10 @@ def make_mlp(hidden_layers):
     ])
 
 
-def make_random_forest(max_depth=30, exclude=()):
+def make_random_forest(max_depth=30):
     """50 trees, each trained on a bootstrap sample and trying 30% of the columns per split."""
     return Pipeline([
-        ('prep', make_preprocessor(dense=True, exclude=exclude)),
+        ('prep', make_preprocessor(dense=True)),
         ('model', RandomForestRegressor(
             n_estimators=50, max_depth=max_depth, max_features=0.3, n_jobs=-1, random_state=SEED,
         )),

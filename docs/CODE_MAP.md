@@ -12,7 +12,7 @@ Where each step of the ML pipeline lives. The **notebooks** run the steps and sh
 | Preprocessing: transformation | `notebooks/02_preprocess.ipynb`, Steps 5–7 | `scripts/preprocessing.py` |
 | Model building and training | `notebooks/03_modeling.ipynb` | `scripts/models.py` |
 | Model evaluation | `notebooks/04_evaluate.ipynb` | `scripts/evaluate.py` |
-| Tests | — | `scripts/test_preprocessing.py` (9 unit tests) |
+| Tests | — | `scripts/test_preprocessing.py` (8 unit tests) |
 | Demo (optional) | `demo/demo.ipynb` | `demo/` (Streamlit page) |
 
 ## "Show me the function that…"

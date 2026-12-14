@@ -51,21 +51,17 @@ def to_dense_float32(X):
     return (X.toarray() if sparse.issparse(X) else np.asarray(X)).astype(np.float32)
 
 
-def make_preprocessor(scale_numeric=False, dense=False, exclude=()):
+def make_preprocessor(scale_numeric=False, dense=False):
     """Return a new, unfitted preprocessing pipeline.
 
     scale_numeric: standardize numbers (for linear regression and MLP, not trees).
     dense: output a regular array instead of a sparse one (for trees).
-    exclude: inputs to leave out, e.g. ('seatsRemaining',).
     """
-    def keep(names):
-        return [name for name in names if name not in exclude]
-
     columns = ColumnTransformer(
         transformers=[
-            ('categories', OneHotEncoder(handle_unknown='ignore'), keep(CATEGORICAL_INPUTS)),
-            ('numeric', StandardScaler() if scale_numeric else 'passthrough', keep(NUMERIC_INPUTS)),
-            ('boolean', 'passthrough', keep(BOOLEAN_INPUTS)),
+            ('categories', OneHotEncoder(handle_unknown='ignore'), CATEGORICAL_INPUTS),
+            ('numeric', StandardScaler() if scale_numeric else 'passthrough', NUMERIC_INPUTS),
+            ('boolean', 'passthrough', BOOLEAN_INPUTS),
         ],
         remainder='drop',
         sparse_threshold=1.0,

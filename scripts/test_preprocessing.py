@@ -131,15 +131,6 @@ class EncodingTests(unittest.TestCase):
         self.assertEqual(list(dense.get_feature_names_out()),
                          list(sparse_version.get_feature_names_out()))
 
-    def test_exclude_drops_only_the_named_input(self):
-        train = self.training_rows()
-        full = make_preprocessor().fit(train)
-        without = make_preprocessor(exclude=('seatsRemaining',)).fit(train)
-        full_names = list(full.get_feature_names_out())
-        without_names = list(without.get_feature_names_out())
-        self.assertNotIn('numeric__seatsRemaining', without_names)
-        self.assertEqual(without_names, [n for n in full_names if n != 'numeric__seatsRemaining'])
-
 
 if __name__ == '__main__':
     unittest.main()
