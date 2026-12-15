@@ -136,15 +136,40 @@ function render(step, k, final) {
   }
 }
 
+// Sound: one short beep per tree vote. Cheaper votes beep lower, pricier votes higher.
+let audio = null;
+try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+function beep(freq, length = 0.05, volume = 0.06, wave = 'triangle') {
+  if (!audio) return;
+  if (audio.state === 'suspended') audio.resume();
+  const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = wave;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length);
+}
+function voteBeep(v) {
+  const lo = Math.min(...DATA.votes), hi = Math.max(...DATA.votes);
+  const share = hi > lo ? (v - lo) / (hi - lo) : 0.5;
+  beep(440 + share * 660);
+}
+
 if (!DATA || !ANIMATE) {
   render(4, 50, true);
 } else {
   render(0, 0, false);
-  setTimeout(() => render(1, 0, false), 450);
-  setTimeout(() => render(2, 0, false), 900);
-  for (let n = 1; n <= 50; n++) setTimeout(() => render(2, n, false), 1000 + n * 55);
-  setTimeout(() => render(3, 50, false), 1000 + 50 * 55 + 50);
-  setTimeout(() => render(4, 50, true), 1000 + 50 * 55 + 700);
+  setTimeout(() => { render(1, 0, false); beep(330, 0.07); }, 450);
+  setTimeout(() => { render(2, 0, false); beep(330, 0.07); }, 900);
+  for (let n = 1; n <= 50; n++) setTimeout(() => { render(2, n, false); voteBeep(DATA.votes[n - 1]); }, 1000 + n * 55);
+  setTimeout(() => { render(3, 50, false); beep(330, 0.07); }, 1000 + 50 * 55 + 50);
+  setTimeout(() => {
+    render(4, 50, true);
+    beep(660, 0.12, 0.08, 'sine');
+    setTimeout(() => beep(990, 0.25, 0.08, 'sine'), 110);
+  }, 1000 + 50 * 55 + 700);
 }
 </script>
 </body>
