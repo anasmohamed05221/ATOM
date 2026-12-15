@@ -76,6 +76,7 @@
   </div>
   <div class="rule"></div>
   <div id="result"></div>
+  <pre id="debug" style="margin:0;font-size:12px;color:#ffd27a;white-space:pre-wrap">DEBUG: not clicked yet</pre>
 </section>
 <script>
 const DATA = __DATA__;
@@ -148,11 +149,19 @@ function render(step, k, final) {
 // Browsers only allow sound after a click inside this panel, so audio starts from the play button.
 let audio = null;
 function startAudio() {
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
-  if (audio && audio.state === 'suspended') audio.resume();
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return Promise.resolve(); }
+  // Safari unlocks audio only if a sound starts inside the click itself: play one silent sample now.
+  const silent = audio.createBufferSource();
+  silent.buffer = audio.createBuffer(1, 1, 22050);
+  silent.connect(audio.destination);
+  silent.start(0);
+  return audio.state === 'running' ? Promise.resolve() : audio.resume().catch(() => {});
 }
-function beep(freq, length = 0.05, volume = 0.06, wave = 'triangle') {
-  if (!audio || audio.state !== 'running') return;
+let sent = 0, lastError = 'none';
+window.addEventListener('error', (e) => { lastError = e.message; });
+function beep(freq, length = 0.08, volume = 0.2, wave = 'triangle') {
+  if (!audio) return;
+  sent++;
   const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
   osc.type = wave;
   osc.frequency.value = freq;
@@ -181,14 +190,22 @@ function play() {
   later(() => { render(3, 50, false); beep(330, 0.07); }, 1000 + 50 * 55 + 50);
   later(() => {
     render(4, 50, true);
-    beep(660, 0.12, 0.08, 'sine');
-    later(() => beep(990, 0.25, 0.08, 'sine'), 110);
+    beep(660, 0.15, 0.25, 'sine');
+    later(() => beep(990, 0.3, 0.25, 'sine'), 130);
   }, 1000 + 50 * 55 + 700);
 }
 
 if (DATA) {
   $('play').hidden = false;
-  $('play').addEventListener('click', () => { startAudio(); play(); });
+  $('play').addEventListener('click', () => {
+    setInterval(() => {
+      $('debug').textContent = audio ? `DEBUG state=${audio.state} rate=${audio.sampleRate} time=${audio.currentTime.toFixed(2)} beeps=${sent} error=${lastError} frame=${window === window.top ? 'top' : 'iframe'}` : 'DEBUG no audio';
+    }, 200);
+    startAudio().then(() => {
+      $('play').textContent = audio && audio.state === 'running' ? '▶ Play with sound' : '🔇 Sound blocked: click again';
+      play();
+    });
+  });
 }
 if (!DATA || !ANIMATE) render(4, 50, true);
 else play();
