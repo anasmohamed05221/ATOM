@@ -10,6 +10,11 @@
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; color: var(--muted); }
   .pill { font-size: 12px; color: var(--muted); border: 1px solid #3d6672; border-radius: 20px; padding: 5px 12px; }
+  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .play { font: inherit; font-size: 12px; font-weight: 700; color: var(--navy); background: var(--data); border: 0; border-radius: 20px; padding: 6px 12px; cursor: pointer; }
+  .play:hover { background: #a6e6eb; }
+  .play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .play[hidden] { display: none; }
   .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
   .step { display: flex; align-items: center; gap: 10px; font-size: 14px; min-height: 22px; color: var(--dim); }
   .step.on { color: #fff; }
@@ -55,7 +60,10 @@
 <section class="panel" aria-live="polite">
   <div class="top">
     <span class="eyebrow">PREDICTION</span>
-    <span class="pill">Random forest · 50 trees · learned from 1.97M fares</span>
+    <span class="tools">
+      <span class="pill">Random forest · 50 trees · learned from 1.97M fares</span>
+      <button class="play" id="play" type="button" hidden>▶ Play with sound</button>
+    </span>
   </div>
   <div class="steps" id="steps"></div>
   <div>
@@ -137,11 +145,14 @@ function render(step, k, final) {
 }
 
 // Sound: one short beep per tree vote. Cheaper votes beep lower, pricier votes higher.
+// Browsers only allow sound after a click inside this panel, so audio starts from the play button.
 let audio = null;
-try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+function startAudio() {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+  if (audio && audio.state === 'suspended') audio.resume();
+}
 function beep(freq, length = 0.05, volume = 0.06, wave = 'triangle') {
-  if (!audio) return;
-  if (audio.state === 'suspended') audio.resume();
+  if (!audio || audio.state !== 'running') return;
   const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
   osc.type = wave;
   osc.frequency.value = freq;
@@ -157,20 +168,30 @@ function voteBeep(v) {
   beep(440 + share * 660);
 }
 
-if (!DATA || !ANIMATE) {
-  render(4, 50, true);
-} else {
+// The animation; a new play cancels any run still in progress.
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function play() {
+  timers.forEach(clearTimeout);
+  timers = [];
   render(0, 0, false);
-  setTimeout(() => { render(1, 0, false); beep(330, 0.07); }, 450);
-  setTimeout(() => { render(2, 0, false); beep(330, 0.07); }, 900);
-  for (let n = 1; n <= 50; n++) setTimeout(() => { render(2, n, false); voteBeep(DATA.votes[n - 1]); }, 1000 + n * 55);
-  setTimeout(() => { render(3, 50, false); beep(330, 0.07); }, 1000 + 50 * 55 + 50);
-  setTimeout(() => {
+  later(() => { render(1, 0, false); beep(330, 0.07); }, 450);
+  later(() => { render(2, 0, false); beep(330, 0.07); }, 900);
+  for (let n = 1; n <= 50; n++) later(() => { render(2, n, false); voteBeep(DATA.votes[n - 1]); }, 1000 + n * 55);
+  later(() => { render(3, 50, false); beep(330, 0.07); }, 1000 + 50 * 55 + 50);
+  later(() => {
     render(4, 50, true);
     beep(660, 0.12, 0.08, 'sine');
-    setTimeout(() => beep(990, 0.25, 0.08, 'sine'), 110);
+    later(() => beep(990, 0.25, 0.08, 'sine'), 110);
   }, 1000 + 50 * 55 + 700);
 }
+
+if (DATA) {
+  $('play').hidden = false;
+  $('play').addEventListener('click', () => { startAudio(); play(); });
+}
+if (!DATA || !ANIMATE) render(4, 50, true);
+else play();
 </script>
 </body>
 </html>
